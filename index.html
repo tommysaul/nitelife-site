@@ -4,6 +4,20 @@
 .plan .what b{font-weight:600}
 .vtags .note{font-size:12px}
 .times .chip{white-space:nowrap;padding:0 8px}
+.detail.chat{display:flex;flex-direction:column;overflow:hidden;padding:0}
+.chathead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.chathead b{font-size:15px}
+.chatlist{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:6px}
+.bub{max-width:78%;padding:9px 12px;border-radius:16px;font-size:14.5px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
+.bub.me{align-self:flex-end;background:var(--grad);color:#fff;border-bottom-right-radius:5px}
+.bub.them{align-self:flex-start;background:rgba(255,255,255,.07);border:1px solid var(--line);border-bottom-left-radius:5px}
+.bub .t{font-size:10.5px;opacity:.6;margin-top:3px}
+.composer{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.composer input{flex:1;min-width:0;height:42px;border-radius:21px;padding:0 16px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);font:inherit;font-size:16px}
+.composer button{height:42px;padding:0 18px;border-radius:21px;background:var(--grad);color:#fff;font-weight:600}
+.convo{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.convo:last-child{border-bottom:0}
+.convo .m{flex:1;min-width:0}.convo .who{font-weight:600}.convo .s{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dotn{display:inline-block;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--grad);color:#fff;font-size:11px;line-height:18px;text-align:center;vertical-align:1px}
 .ghostbtn.uber{background:#fff;color:#000;border-color:#fff;text-decoration:none;font-weight:700;padding:0 18px;justify-content:center}
 </style>
 </head><body>
@@ -414,12 +428,14 @@ const NEON=["#ff3b6b","#9b5cff","#2f8bff","#ff4f8b","#36e39b","#f6b443","#3fb4ff
 const HOUR=3600e3, TONIGHT=12*HOUR;
 const LABELS={visit:"Visits",signup:"Sign-ups",tab_tonight:"Opened Tonight tab",tab_friends:"Opened Friends tab",tab_orbits:"Opened Orbits tab",open_venue:"Opened a venue",
   plan_set:"Picked a spot (I'm going)",plan_notified:"Sent a plan to followers/orbits",plan_cleared:"Cleared a plan",plan_texted:"Texted their plan",follow:"Followed someone",unfollow:"Unfollowed someone",
-  rate:"Rated a venue",invite:"Shared invite link",orbit_create:"Created an orbit",orbit_join:"Joined an orbit",orbit_link:"Linked two orbits",orbit_invite:"Shared an orbit code",orbit_add_member:"Added a friend to an orbit",feedback:"Sent feedback",uber_tap:"Tapped Get an Uber",directions_tap:"Tapped Directions"};
+  rate:"Rated a venue",invite:"Shared invite link",orbit_create:"Created an orbit",orbit_join:"Joined an orbit",orbit_link:"Linked two orbits",orbit_invite:"Shared an orbit code",orbit_add_member:"Added a friend to an orbit",feedback:"Sent feedback",uber_tap:"Tapped Get an Uber",directions_tap:"Tapped Directions",friend_request:"Sent a friend request",friend_accept:"Accepted a friend request",unfriend:"Removed a friend",cancel_request:"Canceled a request",open_chat:"Opened a chat",message_sent:"Sent a message",signin:"Signed in on another device",set_passcode:"Set a passcode"};
 
 /* ---------- state ---------- */
-const D={venues:[],users:{},ratings:[],orbits:[],following:new Set(),followers:new Set(),notifs:[],summary:[],feedback:[]};
-const U={tab:"tonight",venue:null,orbit:null,sheet:null,q:"",confirm:null,ready:false,error:null,pending:null};
-let uid=null, sb=null, admin=false;
+const D={venues:[],users:{},ratings:[],orbits:[],following:new Set(),followers:new Set(),notifs:[],summary:[],feedback:[],counts:{},messages:[]};
+const U={tab:"tonight",venue:null,orbit:null,chat:null,sheet:null,q:"",confirm:null,ready:false,error:null,pending:null};
+let uid=null, sb=null, admin=false, hasLogin=false;
+const LOGIN_DOMAIN="users.nitelife.app";
+const loginEmail=u=>`${u}@${LOGIN_DOMAIN}`;
 const me=()=>uid&&D.users[uid];
 const isAdmin=()=>admin;
 
@@ -433,6 +449,23 @@ const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?"just now":m<60?
 const venueById=id=>D.venues.find(v=>v.id===id);
 const planOf=u=>u&&u.plan&&Date.now()-u.plan.at<TONIGHT&&venueById(u.plan.venueId)?u.plan:null;
 const goingTo=vid=>Object.values(D.users).filter(u=>planOf(u)&&u.plan.venueId===vid);
+const goingCount=vid=>Math.max(D.counts[vid]||0,goingTo(vid).length);
+const isFriend=id=>D.following.has(id)&&D.followers.has(id);
+const friendIds=()=>[...D.following].filter(id=>D.followers.has(id));
+const relation=id=>isFriend(id)?"friends":D.following.has(id)?"requested":D.followers.has(id)?"incoming":"none";
+function friendBtn(id,big=false){
+  if(id===uid)return `<span class="note">You</span>`;
+  const r=relation(id),cls=`fbtn${big?" lg":""}`,st=big?' style="width:100%"':"";
+  if(r==="friends")return `<button class="${cls} on"${st} data-a="follow:${id}">${U.confirm==="unf:"+id?"Tap again to remove":I("check")+"Friends"}</button>`;
+  if(r==="requested")return `<button class="${cls} on"${st} data-a="follow:${id}">Requested</button>`;
+  if(r==="incoming")return `<button class="${cls}"${st} data-a="follow:${id}">${I("check")}Accept</button>`;
+  return `<button class="${cls}"${st} data-a="follow:${id}">${I("plus")}Add friend</button>`;
+}
+function convos(){
+  const m={};D.messages.forEach(x=>{const o=x.from===uid?x.to:x.from;(m[o]=m[o]||[]).push(x);});
+  return Object.entries(m).map(([id,list])=>({id,last:list.reduce((a,b)=>a.at>b.at?a:b),unread:list.filter(x=>x.to===uid&&!x.read).length})).sort((a,b)=>b.last.at-a.last.at);
+}
+const unreadMsgs=()=>D.messages.filter(x=>x.to===uid&&!x.read).length;
 const nameOf=u=>u?u.name:"Someone";
 function av(name,sz=28,ring=false){
   const n=String(name||"?").trim()||"?";
@@ -475,12 +508,12 @@ function planStrip(){
     <button class="link" data-a="sharemyplan">Text it</button><button class="link" style="margin-left:8px" data-a="clearplan">Clear</button></div>`;
 }
 function venueRow(v){
-  const g=goingTo(v.id),fr=g.filter(u=>D.following.has(u.id)),r=rating(v.id),mine=planOf(me())&&me().plan.venueId===v.id;
+  const n=goingCount(v.id),fr=goingTo(v.id).filter(u=>isFriend(u.id)),r=rating(v.id),mine=planOf(me())&&me().plan.venueId===v.id;
   return `<div class="vrow" role="button" tabindex="0" data-a="venue:${v.id}">
     <div class="thumb" style="--c:${neon(v.name)}"><span>${esc(v.name.replace(/^the\s+/i,"").split(" ")[0].slice(0,10))}</span></div>
     <div><div class="vname">${esc(v.name)}</div><div class="vsub">${esc([v.area,v.kind].filter(Boolean).join(" · "))}</div></div>
     <button class="nbtn${mine?" done":""}" data-a="go:${v.id}">${mine?I("check")+"Going":"I'm going"}</button>
-    <div class="vtags">${g.length?`<span class="pill" style="background:var(--grad)">${g.length} going</span>`:`<span class="pill ghost">No one yet</span>`}
+    <div class="vtags">${n?`<span class="pill" style="background:var(--grad)">${n} going</span>`:`<span class="pill ghost">No one yet</span>`}
       ${fr.length?`${stack(fr.map(nameOf))}<span class="note">${fr.length} friend${fr.length===1?"":"s"}</span>`:""}
       ${r?`<span class="pill ghost">★ ${r.avg.toFixed(1)} (${r.n})</span>`:""}</div>
   </div>`;
@@ -488,17 +521,17 @@ function venueRow(v){
 function tonightMain(){
   const q=U.q.trim().toLowerCase();
   const list=D.venues.filter(v=>!q||(v.name+" "+(v.area||"")+" "+v.kind).toLowerCase().includes(q))
-    .sort((a,b)=>goingTo(b.id).length-goingTo(a.id).length||(a.order||0)-(b.order||0)||a.name.localeCompare(b.name));
+    .sort((a,b)=>goingCount(b.id)-goingCount(a.id)||(a.order||0)-(b.order||0)||a.name.localeCompare(b.name));
   return `${planStrip()}
   <div class="sec-h"><h2>Where's everyone going?</h2>${isAdmin()?`<button class="link" data-a="sheet:venueform">${I("plus")} Add venue</button>`:""}</div>
-  <p class="note" style="margin:-4px 0 10px">Tap <b>I'm going</b> on a spot. Your friends see it, and you see theirs.</p>
+  <p class="note" style="margin:-4px 0 10px">Tap <b>I'm going</b> on a spot. Only your friends and orbits see who's going. Everyone else just sees the count.</p>
   <div class="vlist">${list.map(venueRow).join("")||`<div class="empty">${q?"No venues match.":isAdmin()?"No venues yet. Tap Add venue to start the list.":"Venues are coming soon."}</div>`}</div>`;
 }
 function personRow(u,extra=""){
-  const p=planOf(u),v=p&&venueById(p.venueId),f=D.following.has(u.id);
+  const p=planOf(u),v=p&&venueById(p.venueId),rel=relation(u.id);
   return `<div class="plan" role="button" tabindex="0" data-a="person:${u.id}">${av(u.name,40)}
-    <div><div class="who">${esc(u.name)}</div><div class="what">${p?`Going to <b style="color:var(--text)">${esc(v.name)}</b>${p.time!=="Now"?` · ${esc(p.time)}`:" now"}`:`@${esc(u.username)} · no plan yet`}</div>${extra}</div>
-    <div class="side">${u.id===uid?`<span class="note">You</span>`:`<button class="fbtn${f?" on":""}" data-a="follow:${u.id}">${f?"Following":I("plus")+"Follow"}</button>`}</div></div>`;
+    <div><div class="who">${esc(u.name)}</div><div class="what">${p?`Going to <b style="color:var(--text)">${esc(v.name)}</b>${p.time!=="Now"?` · ${esc(p.time)}`:" now"}`:`@${esc(u.username)}${rel==="friends"||u.id===uid?" · no plan yet":""}`}</div>${extra}</div>
+    <div class="side">${friendBtn(u.id)}</div></div>`;
 }
 function friendsMain(){
   const q=U.q.trim().toLowerCase().replace(/^@/,"");
@@ -506,16 +539,30 @@ function friendsMain(){
     const res=Object.values(D.users).filter(u=>(u.name+" "+u.username).toLowerCase().includes(q)).slice(0,30);
     return `<div class="sec-h"><h2>People</h2></div><div class="plans">${res.map(u=>personRow(u)).join("")||`<div class="empty">No one by that name yet. Invite them with your link.</div>`}</div>`;
   }
-  if(!me())return `<div class="empty" style="margin-top:12px"><div style="font-size:16px;color:var(--text);font-weight:600;margin-bottom:6px">See where your friends are going</div>Make a name so friends can find and follow you. It takes 10 seconds and there's no password.<div style="margin-top:14px"><button class="btn pri" data-a="sheet:signup">Sign up</button></div></div>`;
-  const fol=[...D.following].map(id=>D.users[id]).filter(Boolean);
-  const withPlan=fol.filter(planOf).sort((a,b)=>b.plan.at-a.plan.at),without=fol.filter(u=>!planOf(u));
-  const followersNotFollowed=[...D.followers].filter(id=>!D.following.has(id)).map(id=>D.users[id]).filter(Boolean);
-  return `<div class="sec-h"><h2>Your friends tonight</h2><button class="link" data-a="invite">${I("share")} Invite</button></div>
-  ${fol.length?"":`<p class="note" style="margin:-4px 0 10px">Search a name above to follow your friends, or send your invite link.</p>`}
+  if(!me())return `<div class="empty" style="margin-top:12px"><div style="font-size:16px;color:var(--text);font-weight:600;margin-bottom:6px">See where your friends are going</div>Make a name so friends can add you. It takes 10 seconds.<div style="margin-top:14px"><button class="btn pri" data-a="sheet:signup">Sign up</button></div><button class="link" style="margin-top:12px" data-a="sheet:signin">Have an account? Sign in</button></div>`;
+  const fr=friendIds().map(id=>D.users[id]).filter(Boolean);
+  const withPlan=fr.filter(planOf).sort((a,b)=>b.plan.at-a.plan.at),without=fr.filter(u=>!planOf(u));
+  const incoming=[...D.followers].filter(id=>!D.following.has(id)).map(id=>D.users[id]).filter(Boolean);
+  const sent=[...D.following].filter(id=>!D.followers.has(id)).map(id=>D.users[id]).filter(Boolean);
+  const cv=convos().filter(c=>D.users[c.id]);
+  return `${incoming.length?`<div class="sec-h"><h2>Friend requests</h2></div><div class="plans">${incoming.map(u=>personRow(u)).join("")}</div>`:""}
+  ${cv.length?`<div class="sec-h"><h2>Messages</h2></div><div class="card" style="padding:2px 14px">${cv.slice(0,8).map(c=>{const u=D.users[c.id];return `<div class="convo" role="button" tabindex="0" data-a="chat:${c.id}">${av(u.name,40)}<div class="m"><div class="who">${esc(u.name)}${c.unread?` <span class="dotn">${c.unread}</span>`:""}</div><div class="s">${c.last.from===uid?"You: ":""}${esc(c.last.body.slice(0,60))}</div></div><span class="note">${ago(c.last.at)}</span></div>`;}).join("")}</div>`:""}
+  <div class="sec-h"><h2>Your friends tonight</h2><button class="link" data-a="invite">${I("share")} Invite</button></div>
+  ${fr.length?"":`<p class="note" style="margin:-4px 0 10px">Search a name above and tap <b>Add friend</b>. Once they add you back, you'll see each other's plans and can message.</p>`}
   <div class="plans">${withPlan.map(u=>personRow(u)).join("")}</div>
-  ${withPlan.length||!fol.length?"":`<div class="empty">None of your friends have picked a spot yet.</div>`}
+  ${withPlan.length||!fr.length?"":`<div class="empty">None of your friends have picked a spot yet.</div>`}
   ${without.length?`<h3>No plan yet</h3><div class="plans">${without.map(u=>personRow(u)).join("")}</div>`:""}
-  ${followersNotFollowed.length?`<h3>Following you</h3><div class="plans">${followersNotFollowed.map(u=>personRow(u)).join("")}</div>`:""}`;
+  ${sent.length?`<h3>Requests you sent</h3><div class="plans">${sent.map(u=>personRow(u)).join("")}</div>`:""}`;
+}
+function chatDetail(){
+  const u=D.users[U.chat];if(!u){U.chat=null;return null;}
+  const msgs=D.messages.filter(m=>(m.from===uid&&m.to===u.id)||(m.from===u.id&&m.to===uid)).sort((a,b)=>a.at-b.at);
+  const can=isFriend(u.id);
+  return `<div class="detail chat">
+    <div class="chathead"><button class="iconbtn sq" data-a="back" aria-label="Back">${I("back")}</button><span role="button" tabindex="0" data-a="person:${u.id}" style="display:flex;align-items:center;gap:10px">${av(u.name,34)}<span><b>${esc(u.name)}</b><br><span class="note">@${esc(u.username)}</span></span></span></div>
+    <div class="chatlist" id="chatlist">${msgs.map(m=>`<div class="bub ${m.from===uid?"me":"them"}">${esc(m.body)}<div class="t">${fmtTime(m.at)}</div></div>`).join("")||`<p class="note" style="text-align:center;margin-top:30px">Say hi to ${esc(u.name.split(" ")[0])}.</p>`}</div>
+    ${can?`<form class="composer" id="f-msg"><input id="msg-input" maxlength="1000" placeholder="Message" autocomplete="off" enterkeyhint="send"><button type="submit">Send</button></form>`:`<div class="composer"><p class="note" style="margin:auto">You can only message friends.</p></div>`}
+  </div>`;
 }
 function orbitCard(o){
   const mem=o.members.map(id=>D.users[id]).filter(Boolean),going=mem.filter(planOf);
@@ -555,7 +602,7 @@ function orbitDetail(){
 }
 function venueDetail(){
   const v=venueById(U.venue);if(!v){U.venue=null;return null;}
-  const g=goingTo(v.id).sort((a,b)=>(D.following.has(b.id)-D.following.has(a.id))),r=rating(v.id),mr=myRating(v.id),mine=planOf(me())&&me().plan.venueId===v.id;
+  const g=goingTo(v.id).sort((a,b)=>(isFriend(b.id)-isFriend(a.id))),total=goingCount(v.id),others=Math.max(0,total-g.length),r=rating(v.id),mr=myRating(v.id),mine=planOf(me())&&me().plan.venueId===v.id;
   const sz=Math.max(30,Math.min(58,Math.round(520/Math.max(v.name.length,6))));
   return `<div class="detail">
     <div class="hero" style="--c:${neon(v.name)}"><button class="hb l" data-a="back" aria-label="Back">${I("back")}</button>
@@ -565,8 +612,8 @@ function venueDetail(){
       <div class="dtitle"><div><h1>${esc(v.name)}</h1>${v.area?`<div class="area">${esc(v.area)}</div>`:""}</div></div>
       <div class="tagrow"><span class="pill ghost">${esc(v.kind)}</span>${r?`<span class="pill ghost">★ ${r.avg.toFixed(1)} · ${r.n} rating${r.n===1?"":"s"}</span>`:""}</div>
       <div class="card">
-        <div style="font-weight:600;margin-bottom:8px">${g.length?`${g.length} going tonight`:"No one's going yet"}</div>
-        <div class="plans">${g.map(u=>`<div class="prow" role="button" tabindex="0" data-a="person:${u.id}">${av(u.name,34)}<div class="m"><div>${esc(u.name)}${u.id===uid?" (you)":""}</div><div class="s">${u.plan.time==="Now"?"There now":`Around ${esc(u.plan.time)}`}${D.following.has(u.id)?" · friend":""}</div></div></div>`).join("")||`<p class="note">Be the first. Your friends will see it.</p>`}</div>
+        <div style="font-weight:600;margin-bottom:8px">${total?`${total} going tonight`:"No one's going yet"}</div>
+        <div class="plans">${g.map(u=>`<div class="prow" role="button" tabindex="0" data-a="person:${u.id}">${av(u.name,34)}<div class="m"><div>${esc(u.name)}${u.id===uid?" (you)":""}</div><div class="s">${u.plan.time==="Now"?"There now":`Around ${esc(u.plan.time)}`}${isFriend(u.id)?" · friend":u.id===uid?"":" · in your orbit"}</div></div></div>`).join("")}${others?`<p class="note" style="margin-top:6px">${g.length?"+ ":""}${others} ${others===1?"person":"people"} you're not friends with</p>`:""}${!total?`<p class="note">Be the first. Your friends will see it.</p>`:""}</div>
       </div>
       <div class="card">
         <div style="font-weight:600;margin-bottom:2px">Rate it</div>
@@ -600,7 +647,7 @@ async function backfillCoords(){
 function mapsUrl(v){const q=encodeURIComponent([v.name,v.area].filter(Boolean).join(", "));return /iPhone|iPad|Macintosh/.test(navigator.userAgent)?`https://maps.apple.com/?q=${q}`:`https://www.google.com/maps/search/?api=1&query=${q}`;}
 function nav(){
   const t=[["tonight","Tonight","home"],["friends","Friends","friends"],["orbits","Orbits","orbit"]];
-  return `<nav class="nav" style="grid-template-columns:repeat(3,1fr)">${t.map(x=>`<button class="${U.tab===x[0]&&!U.orbit?"on":""}" data-a="tab:${x[0]}">${I(x[2])}<span>${x[1]}</span></button>`).join("")}</nav>`;
+  return `<nav class="nav" style="grid-template-columns:repeat(3,1fr)">${t.map(x=>`<button class="${U.tab===x[0]&&!U.orbit?"on":""}" data-a="tab:${x[0]}" style="position:relative">${I(x[2])}<span>${x[1]}</span>${x[0]==="friends"&&(unreadMsgs()||[...D.followers].some(id=>!D.following.has(id)))?'<i class="badge" style="position:absolute;top:6px;left:calc(50% + 8px)"></i>':""}</button>`).join("")}</nav>`;
 }
 
 /* ---------- sheets ---------- */
@@ -610,35 +657,52 @@ function sheet(){
   if(s.type==="signup"){
     h=`<div style="display:flex;justify-content:center;margin:4px 0 10px">${logo().replace('class="logo"','class="logo" style="width:60px;height:60px"')}</div>
     <h2 style="text-align:center">Pick a name</h2>
-    <p class="sub" style="text-align:center">${s.reason||"So your friends can find you and see your plans."} No password, no email.</p>
+    <p class="sub" style="text-align:center">${s.reason||"So your friends can find you and see your plans."} No email needed.</p>
     <form id="f-signup">
       <label class="field">Your name<input id="su-name" required maxlength="30" placeholder="First and last" autocomplete="name"></label>
       <label class="field">Username<input id="su-user" required maxlength="20" pattern="[a-zA-Z0-9_.]{3,20}" placeholder="3 to 20 letters or numbers" autocapitalize="none" autocomplete="username"></label>
+      <label class="field">Passcode<input id="su-pass" type="password" required minlength="6" maxlength="40" placeholder="6 or more characters, to sign in on other devices" autocomplete="new-password"></label>
       ${s.err?`<div class="warn" style="margin-bottom:12px">${esc(s.err)}</div>`:""}
       <button class="cta" style="width:100%" type="submit" ${s.busy?"disabled":""}>${s.busy?"One sec…":"Done"}</button>
-    </form>`;
+    </form>
+    <button class="link" style="display:block;margin:14px auto 0" data-a="sheet:signin">Have an account? Sign in</button>`;
+  }else if(s.type==="signin"){
+    h=`<div style="display:flex;justify-content:center;margin:4px 0 10px">${logo().replace('class="logo"','class="logo" style="width:60px;height:60px"')}</div>
+    <h2 style="text-align:center">Sign in</h2>
+    <p class="sub" style="text-align:center">Use the username and passcode you set.</p>
+    <form id="f-signin">
+      <label class="field">Username<input id="si-user" required maxlength="20" autocapitalize="none" autocomplete="username"></label>
+      <label class="field">Passcode<input id="si-pass" type="password" required maxlength="40" autocomplete="current-password"></label>
+      ${s.err?`<div class="warn" style="margin-bottom:12px">${esc(s.err)}</div>`:""}
+      <button class="cta" style="width:100%" type="submit" ${s.busy?"disabled":""}>${s.busy?"One sec…":"Sign in"}</button>
+    </form>
+    <p class="note" style="text-align:center;margin-top:12px">Made your account before passcodes existed? Open NiteLife on the device you signed up on and set one in your profile.</p>
+    <button class="link" style="display:block;margin:10px auto 0" data-a="sheet:signup">New here? Sign up</button>`;
   }else if(s.type==="go"){
     const v=venueById(s.venueId),mo=myOrbits();
     h=`<h2>Going to ${esc(v.name)}</h2><p class="sub">Pick a time. Your friends will see it.</p>
     <div class="times">${slots().map(t=>`<button class="chip${s.time===t?" on":""}" data-a="picktime:${t}">${t}</button>`).join("")}</div>
-    <button class="opt${s.notifyFollowers?" on":""}" data-a="togglenotify"><span class="box">${I("check")}</span><span class="m"><div>Notify my followers</div><div class="s">${D.followers.size} ${D.followers.size===1?"person follows":"people follow"} you</div></span></button>
+    <button class="opt${s.notifyFollowers?" on":""}" data-a="togglenotify"><span class="box">${I("check")}</span><span class="m"><div>Notify my friends</div><div class="s">${friendIds().length} friend${friendIds().length===1?"":"s"}</div></span></button>
     ${mo.map(o=>`<button class="opt${s.orbits.includes(o.id)?" on":""}" data-a="pickorbit:${o.id}"><span class="box">${I("check")}</span><span class="m"><div>Notify ${esc(o.name)}</div><div class="s">${o.members.length} members${o.collabs&&o.collabs.length?" + linked orbits":""}</div></span></button>`).join("")}
     <button class="cta" style="width:100%;margin-top:6px" data-a="confirmgo" ${s.busy?"disabled":""}>${I("nav")}${s.busy?"Saving…":"I'm going"}</button>`;
   }else if(s.type==="person"){
-    const u=D.users[s.id];if(!u)return "";const p=planOf(u),f=D.following.has(u.id);
+    const u=D.users[s.id];if(!u)return "";const p=planOf(u),rel=relation(u.id);
     h=`<div class="row" style="gap:14px;margin-bottom:12px">${av(u.name,58,true)}<div><h2>${esc(u.name)}</h2><div class="note" style="font-size:13px">@${esc(u.username)}</div></div></div>
     <div class="card" style="margin-bottom:12px">${p?`<div class="note">Tonight</div><div style="font-weight:600;font-size:16px;margin-top:2px">${esc(venueById(p.venueId).name)}${p.time!=="Now"?` · ${esc(p.time)}`:" · there now"}</div><div class="note">set ${ago(p.at)}</div>
-      <button class="btn sec" style="margin-top:10px" data-a="venue:${p.venueId}">See who's going</button>`:`<div class="note">No plan yet tonight.</div>`}</div>
-    ${u.id===uid?"":`<button class="fbtn lg${f?" on":""}" style="width:100%" data-a="follow:${u.id}">${f?"Following":I("plus")+"Follow"}</button>`}`;
+      <button class="btn sec" style="margin-top:10px" data-a="venue:${p.venueId}">See who's going</button>`:(rel==="friends"||u.id===uid?`<div class="note">No plan yet tonight.</div>`:`<div class="note">${rel==="incoming"?"Accept their request to see their plans and message them.":rel==="requested"?"Request sent. Once they accept, you'll see their plans and can message."  :"Add them as a friend to see their plans and message them."}</div>`)}</div>
+    ${u.id===uid?"":`<div class="row" style="gap:8px">${rel==="friends"?`<button class="btn pri" style="flex:1" data-a="chat:${u.id}">${I("chat")}Message</button>`:""}<div style="flex:1">${friendBtn(u.id,true)}</div></div>`}`;
   }else if(s.type==="notifs"){
-    h=`<h2>Notifications</h2><p class="sub">When people you follow or your orbits pick a spot.</p>
-    ${D.notifs.slice().sort((a,b)=>b.at-a.at).slice(0,50).map(n=>`<div class="notif" role="button" tabindex="0" data-a="venue:${n.venueId}">${av(n.fromName,36)}<div class="m">${n.kind==="follow"?`<b>${esc(n.fromName)}</b> started following you`:`<b>${esc(n.fromName)}</b> is going to <b>${esc(n.venueName)}</b>${n.time&&n.time!=="Now"?` around ${esc(n.time)}`:" now"}${n.via?` <span class="s">· ${esc(n.via)}</span>`:""}`}<div class="s">${ago(n.at)}</div></div></div>`).join("")||`<div class="empty">Nothing yet.</div>`}`;
+    h=`<h2>Notifications</h2><p class="sub">Friend requests, and when friends or your orbits pick a spot.</p>
+    ${D.notifs.slice().sort((a,b)=>b.at-a.at).slice(0,50).map(n=>`<div class="notif" role="button" tabindex="0" data-a="${n.kind==="follow"?"person:"+n.from:"venue:"+n.venueId}">${av(n.fromName,36)}<div class="m">${n.kind==="follow"?(isFriend(n.from)?`You and <b>${esc(n.fromName)}</b> are friends`:`<b>${esc(n.fromName)}</b> sent you a friend request`):`<b>${esc(n.fromName)}</b> is going to <b>${esc(n.venueName)}</b>${n.time&&n.time!=="Now"?` around ${esc(n.time)}`:" now"}${n.via?` <span class="s">· ${esc(n.via)}</span>`:""}`}<div class="s">${ago(n.at)}</div></div></div>`).join("")||`<div class="empty">Nothing yet.</div>`}`;
   }else if(s.type==="profile"){
     const u=me();
-    h=`<div class="row" style="gap:14px;margin-bottom:14px">${av(u.name,60,true)}<div><h2>${esc(u.name)}</h2><div class="note" style="font-size:13px">@${esc(u.username)} · ${D.followers.size} follower${D.followers.size===1?"":"s"} · ${D.following.size} following</div></div></div>
+    h=`<div class="row" style="gap:14px;margin-bottom:14px">${av(u.name,60,true)}<div><h2>${esc(u.name)}</h2><div class="note" style="font-size:13px">@${esc(u.username)} · ${friendIds().length} friend${friendIds().length===1?"":"s"}</div></div></div>
     <button class="btn pri" style="width:100%" data-a="invite">${I("share")}Invite friends</button>
     <form id="f-name" style="margin-top:14px"><label class="field">Your name<input id="p-name" required maxlength="30" value="${esc(u.name)}"></label><button class="btn sec" type="submit">Save name</button></form>
-    <div class="vis" style="margin-top:14px">${I("globe")}<div class="m">Your plans are visible to everyone on NiteLife<br><span>Your account lives on this browser. If you clear your browser data or switch phones, you'll need a new name.</span></div></div>
+    <div class="vis" style="margin-top:14px">${I("lock")}<div class="m">Only friends and your orbits see your plans<br><span>Everyone else only sees how many people are going.</span></div></div>
+    ${hasLogin?`<form id="f-pass" style="margin-top:14px"><label class="field">Change passcode<input id="pc-new" type="password" minlength="6" maxlength="40" required placeholder="6 or more characters" autocomplete="new-password"></label><button class="btn sec" type="submit">Save passcode</button></form>
+      <button class="btn sec" style="width:100%;margin-top:12px" data-a="signout">${U.confirm==="signout"?"Tap again to sign out":"Sign out"}</button>`
+    :`<form id="f-pass" style="margin-top:14px" class="card"><div style="font-weight:600">Set a passcode</div><div class="note" style="margin:2px 0 10px">So you can sign in as @${esc(u.username)} on your phone or any other device.</div><label class="field">Passcode<input id="pc-new" type="password" minlength="6" maxlength="40" required placeholder="6 or more characters" autocomplete="new-password"></label><button class="btn pri" type="submit">Save passcode</button></form>`}
     ${isAdmin()?`<button class="btn sec" style="width:100%;margin-top:14px" data-a="sheet:stats">${I("chart")}Beta stats and feedback</button>`:""}
     <div class="note" style="margin-top:16px;word-break:break-all">User ID: ${esc(uid)}</div>`;
   }else if(s.type==="neworbit"){
@@ -651,9 +715,9 @@ function sheet(){
     ${s.err?`<div class="warn" style="margin-bottom:12px">${esc(s.err)}</div>`:""}
     <button class="cta" style="width:100%" type="submit">Join</button></form>`;
   }else if(s.type==="addmembers"){
-    const o=orbitById(U.orbit);const cands=[...D.following].map(id=>D.users[id]).filter(u=>u&&!o.members.includes(u.id));
-    h=`<h2>Add friends to ${esc(o.name)}</h2><p class="sub">People you follow. Or send them the code <b>${esc(o.code)}</b>.</p>
-    ${cands.map(u=>`<button class="opt" data-a="addmember:${u.id}">${av(u.name,32)}<span class="m"><div>${esc(u.name)}</div><div class="s">@${esc(u.username)}</div></span>${I("plus")}</button>`).join("")||`<div class="empty">Everyone you follow is already in. Follow more friends from the Friends tab.</div>`}`;
+    const o=orbitById(U.orbit);const cands=friendIds().map(id=>D.users[id]).filter(u=>u&&!o.members.includes(u.id));
+    h=`<h2>Add friends to ${esc(o.name)}</h2><p class="sub">Your friends. Or send anyone the code <b>${esc(o.code)}</b>.</p>
+    ${cands.map(u=>`<button class="opt" data-a="addmember:${u.id}">${av(u.name,32)}<span class="m"><div>${esc(u.name)}</div><div class="s">@${esc(u.username)}</div></span>${I("plus")}</button>`).join("")||`<div class="empty">All your friends are already in. Add more friends from the Friends tab.</div>`}`;
   }else if(s.type==="linkorbit"){
     h=`<h2>Link another orbit</h2><p class="sub">Planning a night with another crew? Enter their orbit's code. Both orbits will see everyone's plans together.</p>
     <form id="f-link"><label class="field">Their orbit code<input id="l-code" required maxlength="8" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.12em"></label>
@@ -695,16 +759,20 @@ function render(){
   if(U.error){app.innerHTML=`<div class="detail" style="padding:40px 22px;text-align:center">${logo().replace('class="logo"','class="logo" style="width:64px;height:64px;margin:0 auto 14px"')}<h2>${esc(U.error.title)}</h2><p class="note" style="font-size:13.5px;margin-top:8px">${esc(U.error.body)}</p></div>`;return;}
   if(!U.ready){app.innerHTML=`<div class="detail" style="display:grid;place-items:center">${logo().replace('class="logo"','class="logo" style="width:64px;height:64px"')}</div>`;return;}
   const keep=[...app.querySelectorAll(".toast,.banner")];
+  const ae=document.activeElement,keepId=ae&&ae.id&&app.contains(ae)&&ae.matches("input,textarea")?ae.id:null,keepVal=keepId?ae.value:null;
   let page=null;
-  if(U.venue)page=venueDetail();
+  if(U.chat)page=chatDetail();
+  if(!page&&U.venue)page=venueDetail();
   if(!page&&U.orbit)page=orbitDetail();
   if(page)app.innerHTML=page+sheet();
   else{const main={tonight:tonightMain,friends:friendsMain,orbits:orbitsMain}[U.tab]();
     app.innerHTML=header()+`<main class="scroll" id="main">${main}</main>`+nav()+sheet();}
   keep.forEach(k=>app.appendChild(k));
+  if(keepId){const el=document.getElementById(keepId);if(el){el.value=keepVal;el.focus();}}
   const n=app.querySelector(".scroll,.detail");if(n&&keepScroll)n.scrollTop=y;keepScroll=false;
+  const cl=document.getElementById("chatlist");if(cl)cl.scrollTop=cl.scrollHeight;
 }
-let rT=null;function soon(){if(rT)return;rT=requestAnimationFrame(()=>{rT=null;const a=document.activeElement;if(a&&a.matches&&a.matches("input,textarea,select")&&app.contains(a))return;keepScroll=true;render();});}
+let rT=null;function soon(){if(rT)return;rT=requestAnimationFrame(()=>{rT=null;const a=document.activeElement;if(a&&a.matches&&a.matches("input,textarea,select")&&a.closest(".sheet"))return;keepScroll=true;render();});}
 function renderMain(){const m=document.getElementById("main");if(!m)return render();m.innerHTML={tonight:tonightMain,friends:friendsMain,orbits:orbitsMain}[U.tab]();}
 function toast(t){
   app.querySelector(".toast")?.remove();clearTimeout(toastT);
@@ -717,13 +785,18 @@ function fail(e){console.warn(e);toast("Something went wrong. Check your connect
 /* ---------- actions ---------- */
 async function act(a){
   const [k,...r]=a.split(":");const val=r.join(":");
-  if(!["delvenue","leaveorbit"].includes(k))U.confirm=null;
+  if(!["delvenue","leaveorbit","signout","follow"].includes(k))U.confirm=null;
   try{
   switch(k){
-    case "tab": U.tab=val;U.venue=null;U.orbit=null;U.sheet=null;U.q="";track("tab_"+val);render();break;
+    case "tab": U.tab=val;U.venue=null;U.orbit=null;U.chat=null;U.sheet=null;U.q="";track("tab_"+val);render();break;
     case "venue": if(!venueById(val))break;U.venue=val;U.sheet=null;track("open_venue");render();app.querySelector(".detail")?.scrollTo(0,0);break;
     case "orbit": U.orbit=val;U.sheet=null;render();break;
-    case "back": if(U.venue)U.venue=null;else U.orbit=null;render();break;
+    case "back": if(U.chat)U.chat=null;else if(U.venue)U.venue=null;else U.orbit=null;render();break;
+    case "chat": U.chat=val;U.sheet=null;track("open_chat");render();markMsgsRead(val);break;
+    case "signout":{
+      if(U.confirm!=="signout"){U.confirm="signout";keepScroll=true;render();break;}U.confirm=null;
+      await sb.auth.signOut();const res=await sb.auth.signInAnonymously();if(res.error)throw res.error;
+      await switchUser(res.data.session);U.sheet=null;toast("Signed out");break;}
     case "sheet": U.sheet={type:val};keepScroll=true;render();if(val==="notifs")markRead();break;
     case "close": U.sheet=null;U.pending=null;keepScroll=true;render();break;
     case "person": U.sheet={type:"person",id:val};keepScroll=true;render();break;
@@ -737,7 +810,7 @@ async function act(a){
       const s=U.sheet,v=venueById(s.venueId);s.busy=true;keepScroll=true;render();
       try{
         const to=new Map();
-        if(s.notifyFollowers)D.followers.forEach(id=>to.set(id,""));
+        if(s.notifyFollowers)friendIds().forEach(id=>to.set(id,""));
         s.orbits.map(orbitById).filter(Boolean).forEach(o=>{
           o.members.forEach(id=>{if(!to.has(id))to.set(id,o.name);});
           (o.collabs||[]).map(orbitById).filter(Boolean).forEach(l=>l.members.forEach(id=>{if(!to.has(id))to.set(id,`${o.name} + ${l.name}`);}));
@@ -752,13 +825,16 @@ async function act(a){
     case "clearplan": ok(await sb.from("plans").delete().eq("user_id",uid));track("plan_cleared");await reload();toast("Plan cleared");break;
     case "sharemyplan":{const p=planOf(me());if(!p)break;track("plan_texted");share(`I'm going to ${venueById(p.venueId).name}${p.time==="Now"?" now":` around ${p.time}`}. See who else is going on NiteLife:`,siteUrl());break;}
     case "follow":{
-      if(!needProfile("Pick a name so people know who's following them.",()=>act(a)))break;
+      if(!needProfile("Pick a name so people know who's adding them.",()=>act(a)))break;
       if(val===uid)break;
-      if(D.following.has(val)){ok(await sb.from("follows").delete().eq("follower",uid).eq("followee",val));track("unfollow");}
+      const rel=relation(val),nm=nameOf(D.users[val]);
+      if(rel==="friends"&&U.confirm!=="unf:"+val){U.confirm="unf:"+val;keepScroll=true;render();break;}
+      U.confirm=null;
+      if(rel==="friends"||rel==="requested"){ok(await sb.from("follows").delete().eq("follower",uid).eq("followee",val));track(rel==="friends"?"unfriend":"cancel_request");toast(rel==="friends"?`Removed ${nm}`:"Request canceled");}
       else{
         ok(await sb.from("follows").upsert({follower:uid,followee:val},{onConflict:"follower,followee",ignoreDuplicates:true}));
         sb.from("notifications").insert({to_user:val,from_user:uid,from_name:me().name,kind:"follow"}).then(()=>{},()=>{});
-        track("follow");toast(`Following ${nameOf(D.users[val])}`);
+        track(rel==="incoming"?"friend_accept":"friend_request");toast(rel==="incoming"?`You and ${nm} are friends`:`Friend request sent to ${nm}`);
       }
       await reload();break;}
     case "rate":{
@@ -767,7 +843,7 @@ async function act(a){
       ok(await sb.from("ratings").upsert({venue_id:vid,user_id:uid,stars:+n,updated_at:new Date().toISOString()}));track("rate");await reload();toast("Thanks for rating");break;}
     case "invite":{
       if(!needProfile("Pick a name first so friends can find you.",()=>act(a)))break;
-      track("invite");share(`Follow me on NiteLife so we can see where everyone's going tonight. I'm @${me().username}`,`${siteUrl()}?u=${encodeURIComponent(me().username)}`);break;}
+      track("invite");share(`Add me on NiteLife so we can see where each other is going tonight. I'm @${me().username}`,`${siteUrl()}?u=${encodeURIComponent(me().username)}`);break;}
     case "orbitinvite":{const o=orbitById(val);track("orbit_invite");share(`Join my orbit "${o.name}" on NiteLife. Code: ${o.code}`,`${siteUrl()}?join=${o.code}`);break;}
     case "addmember":{ok(await sb.from("orbit_members").upsert({orbit_id:U.orbit,user_id:val,added_by:uid},{onConflict:"orbit_id,user_id",ignoreDuplicates:true}));track("orbit_add_member");await reload();toast(`Added ${nameOf(D.users[val])}`);break;}
     case "leaveorbit":{
@@ -792,8 +868,9 @@ async function submit(id){
   const g=x=>(document.getElementById(x)?.value||"").trim();
   try{
     if(id==="f-signup"){
-      const name=g("su-name"),username=g("su-user").toLowerCase();
+      const name=g("su-name"),username=g("su-user").toLowerCase(),pass=document.getElementById("su-pass").value;
       if(!/^[a-z0-9_.]{3,20}$/.test(username)){U.sheet.err="Usernames are 3 to 20 letters, numbers, dots or underscores.";render();return;}
+      if(pass.length<6){U.sheet.err="Passcode needs 6 or more characters.";render();return;}
       U.sheet.busy=true;U.sheet.err=null;render();
       const r=await sb.from("profiles").insert({id:uid,name,username});
       if(r.error){
@@ -801,8 +878,27 @@ async function submit(id){
         document.getElementById("su-name").value=name;document.getElementById("su-user").value=username;return;
       }
       D.users[uid]={id:uid,name,username,plan:null};
+      const lr=await sb.auth.updateUser({email:loginEmail(username),password:pass});hasLogin=!lr.error;
+      if(lr.error)console.warn(lr.error);
       track("signup");U.sheet=null;const then=U.pending;U.pending=null;await reload();toast(`Welcome, ${name.split(" ")[0]}`);
       if(then)then();
+    }else if(id==="f-signin"){
+      const username=g("si-user").toLowerCase().replace(/^@/,""),pass=document.getElementById("si-pass").value;
+      U.sheet.busy=true;U.sheet.err=null;render();
+      const r=await sb.auth.signInWithPassword({email:loginEmail(username),password:pass});
+      if(r.error){U.sheet.busy=false;U.sheet.err=/rate|many/i.test(r.error.message||"")?"Too many tries. Wait a few minutes and try again.":"Wrong username or passcode.";render();document.getElementById("si-user").value=username;return;}
+      await switchUser(r.data.session);track("signin");U.sheet=null;render();toast(`Welcome back, ${(me()?me().name:username).split(" ")[0]}`);
+    }else if(id==="f-pass"){
+      const pass=document.getElementById("pc-new").value;if(pass.length<6){toast("Passcode needs 6 or more characters.");return;}
+      const r=hasLogin?await sb.auth.updateUser({password:pass}):await sb.auth.updateUser({email:loginEmail(me().username),password:pass});
+      if(r.error){fail(r.error);return;}
+      hasLogin=true;track("set_passcode");keepScroll=true;render();toast(`Saved. Sign in anywhere as @${me().username}.`);
+    }else if(id==="f-msg"){
+      const inp=document.getElementById("msg-input"),body=inp.value.trim();if(!body)return;
+      const to=U.chat;inp.value="";
+      const r=await sb.from("messages").insert({from_user:uid,to_user:to,body});
+      if(r.error){inp.value=body;fail(r.error);return;}
+      track("message_sent");await reload();document.getElementById("msg-input")?.focus();
     }else if(id==="f-name"){ok(await sb.from("profiles").update({name:g("p-name")}).eq("id",uid));await reload();toast("Saved");}
     else if(id==="f-orbit"){
       const code=rid(6).toUpperCase();
@@ -835,6 +931,13 @@ async function submit(id){
     }
   }catch(e){if(U.sheet)U.sheet.busy=false;render();fail(e);}
 }
+function markMsgsRead(other){if(D.messages.some(m=>m.from===other&&m.to===uid&&!m.read)){sb.from("messages").update({read:true}).eq("to_user",uid).eq("from_user",other).eq("read",false).then(()=>reloadSoon(),()=>{});}}
+async function switchUser(session){
+  uid=session.user.id;hasLogin=!!session.user.email;
+  const a=await sb.from("admins").select("user_id").eq("user_id",uid);admin=!a.error&&a.data.length>0;
+  D.notifs=[];D.messages=[];U.chat=null;U.orbit=null;U.venue=null;
+  await reload();
+}
 function markRead(){if(D.notifs.some(n=>!n.read)){sb.from("notifications").update({read:true}).eq("to_user",uid).eq("read",false).then(()=>{},()=>{});}}
 
 /* ---------- events ---------- */
@@ -863,6 +966,14 @@ async function reload(){
       q("follows",x=>x.or(`follower.eq.${uid},followee.eq.${uid}`)),
       q("notifications",x=>x.eq("to_user",uid).order("created_at",{ascending:false}).limit(50))]);
     const err=[v,p,pl,r,o,om,ol,f,n].find(x=>x.error);if(err)throw err.error;
+    const [vc,ms]=await Promise.all([sb.rpc("venue_going_counts"),q("messages",x=>x.or(`from_user.eq.${uid},to_user.eq.${uid}`).order("created_at",{ascending:false}).limit(500))]);
+    const cts={};if(!vc.error)(vc.data||[]).forEach(x=>cts[x.venue_id]=Number(x.going));D.counts=cts;
+    if(!ms.error){
+      const beforeM=new Set(D.messages.map(x=>x.id));
+      D.messages=ms.data.map(x=>({id:x.id,from:x.from_user,to:x.to_user,body:x.body,read:x.read,at:ts(x.created_at)}));
+      if(U.ready)D.messages.filter(x=>!beforeM.has(x.id)&&x.to===uid&&!x.read&&Date.now()-x.at<120e3&&U.chat!==x.from).slice(0,1).forEach(x=>setTimeout(()=>msgBanner(x),0));
+      if(U.chat)markMsgsRead(U.chat);
+    }
     D.venues=v.data.filter(x=>x.active!==false);
     const users={};p.data.forEach(u=>users[u.id]={id:u.id,name:u.name,username:u.username,plan:null});
     pl.data.forEach(x=>{if(users[x.user_id])users[x.user_id].plan={venueId:x.venue_id,time:x.time_label,at:ts(x.set_at),notified:x.notified};});
@@ -895,7 +1006,7 @@ if(!SUPABASE_URL||!SUPABASE_ANON_KEY){
       sb=createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
       let {data:{session}}=await sb.auth.getSession();
       if(!session){const res=await sb.auth.signInAnonymously();if(res.error)throw res.error;session=res.data.session;}
-      uid=session.user.id;
+      uid=session.user.id;hasLogin=!!session.user.email;
       const a=await sb.from("admins").select("user_id").eq("user_id",uid);admin=!a.error&&a.data.length>0;
       await reload();
       track("visit");
@@ -910,10 +1021,16 @@ if(!SUPABASE_URL||!SUPABASE_ANON_KEY){
     }
   })();
 }
+function msgBanner(m){
+  app.querySelector(".banner")?.remove();const u=D.users[m.from];
+  const d=document.createElement("div");d.className="banner";d.dataset.a=`chat:${m.from}`;d.setAttribute("role","alert");
+  d.innerHTML=`<span class="lg">${logo()}</span><span class="m"><b>${esc(u?u.name:"New message")}</b>${esc(m.body.slice(0,80))}</span>`;
+  app.appendChild(d);setTimeout(()=>d.remove(),5200);
+}
 function banner(n){
   app.querySelector(".banner")?.remove();
   const d=document.createElement("div");d.className="banner";d.dataset.a=`venue:${n.venueId||""}`;d.setAttribute("role","alert");
-  d.innerHTML=`<span class="lg">${logo()}</span><span class="m"><b>NiteLife · now</b>${n.kind==="follow"?`${esc(n.fromName)} started following you`:`${esc(n.fromName)} is going to ${esc(n.venueName)}`}</span>`;
+  d.innerHTML=`<span class="lg">${logo()}</span><span class="m"><b>NiteLife · now</b>${n.kind==="follow"?`${esc(n.fromName)} ${isFriend(n.from)?"accepted your friend request":"sent you a friend request"}`:`${esc(n.fromName)} is going to ${esc(n.venueName)}`}</span>`;
   if(n.kind==="follow")d.dataset.a=`person:${n.from}`;
   app.appendChild(d);setTimeout(()=>d.remove(),5200);
 }
