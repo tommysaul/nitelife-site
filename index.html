@@ -4,9 +4,10 @@
 .plan .what b{font-weight:600}
 .vtags .note{font-size:12px}
 .times .chip{white-space:nowrap;padding:0 8px}
+.ghostbtn.uber{background:#fff;color:#000;border-color:#fff;text-decoration:none;font-weight:700;padding:0 18px;justify-content:center}
 </style>
 </head><body>
-<title>NiteLife MVP</title>
+<title>NiteLife</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Outfit:wght@300;400;500;600;700&family=Yellowtail&display=swap">
 <style>
@@ -413,7 +414,7 @@ const NEON=["#ff3b6b","#9b5cff","#2f8bff","#ff4f8b","#36e39b","#f6b443","#3fb4ff
 const HOUR=3600e3, TONIGHT=12*HOUR;
 const LABELS={visit:"Visits",signup:"Sign-ups",tab_tonight:"Opened Tonight tab",tab_friends:"Opened Friends tab",tab_orbits:"Opened Orbits tab",open_venue:"Opened a venue",
   plan_set:"Picked a spot (I'm going)",plan_notified:"Sent a plan to followers/orbits",plan_cleared:"Cleared a plan",plan_texted:"Texted their plan",follow:"Followed someone",unfollow:"Unfollowed someone",
-  rate:"Rated a venue",invite:"Shared invite link",orbit_create:"Created an orbit",orbit_join:"Joined an orbit",orbit_link:"Linked two orbits",orbit_invite:"Shared an orbit code",orbit_add_member:"Added a friend to an orbit",feedback:"Sent feedback"};
+  rate:"Rated a venue",invite:"Shared invite link",orbit_create:"Created an orbit",orbit_join:"Joined an orbit",orbit_link:"Linked two orbits",orbit_invite:"Shared an orbit code",orbit_add_member:"Added a friend to an orbit",feedback:"Sent feedback",uber_tap:"Tapped Get an Uber",directions_tap:"Tapped Directions"};
 
 /* ---------- state ---------- */
 const D={venues:[],users:{},ratings:[],orbits:[],following:new Set(),followers:new Set(),notifs:[],summary:[],feedback:[]};
@@ -572,9 +573,29 @@ function venueDetail(){
         <div class="note" style="margin-bottom:8px">${mr?"Your rating. Tap to change.":"How good is this spot?"}</div>
         <div class="rate">${[1,2,3,4,5].map(i=>`<button class="${i<=mr?"on":""}" data-a="rate:${v.id}:${i}" aria-label="${i} star${i>1?"s":""}">★</button>`).join("")}</div>
       </div>
-      ${v.area?`<div class="irow">${I("pin")}<div><div class="m">${esc(v.area)}</div><div class="s">Opens in your maps app</div></div><a class="btn sec" style="height:34px;text-decoration:none" href="${mapsUrl(v)}" target="_blank" rel="noopener">Directions</a></div>`:""}
+      ${v.area?`<div class="irow">${I("pin")}<div><div class="m">${esc(v.area)}</div><div class="s">Opens in your maps app</div></div><a class="btn sec" style="height:34px;text-decoration:none" href="${mapsUrl(v)}" target="_blank" rel="noopener" data-track="directions_tap">Directions</a></div>`:""}
     </div></div>
-    <div class="ctabar" style="grid-template-columns:1fr">${mine?`<button class="cta done" data-a="clearplan">${I("check")}You're going · tap to cancel</button>`:`<button class="cta" data-a="go:${v.id}">${I("nav")}I'm going here</button>`}</div>`;
+    <div class="ctabar" style="grid-template-columns:${v.lat!=null&&v.lng!=null?"auto 1fr":"1fr"}">${v.lat!=null&&v.lng!=null?`<a class="ghostbtn uber" href="${uberUrl(v)}" target="_blank" rel="noopener" data-track="uber_tap">Uber</a>`:""}${mine?`<button class="cta done" data-a="clearplan">${I("check")}You're going · tap to cancel</button>`:`<button class="cta" data-a="go:${v.id}">${I("nav")}I'm going here</button>`}</div>`;
+}
+function uberUrl(v){
+  const e=encodeURIComponent;
+  return `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff%5Blatitude%5D=${v.lat}&dropoff%5Blongitude%5D=${v.lng}&dropoff%5Bnickname%5D=${e(v.name)}&dropoff%5Bformatted_address%5D=${e(v.area||v.name)}`;
+}
+async function geocode(addr){
+  try{
+    const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q="+encodeURIComponent(addr),{headers:{"Accept":"application/json"}});
+    const j=await r.json();if(!j.length)return null;return {lat:+j[0].lat,lng:+j[0].lon};
+  }catch(e){return null;}
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let backfilling=false;
+async function backfillCoords(){
+  if(!admin||backfilling)return;backfilling=true;let changed=false;
+  try{for(const v of D.venues.filter(x=>x.area&&(x.lat==null||x.lng==null))){
+    const c=await geocode(v.area);if(c){await sb.from("venues").update(c).eq("id",v.id);changed=true;}
+    await sleep(1100);
+  }}finally{backfilling=false;}
+  if(changed)reload().catch(()=>{});
 }
 function mapsUrl(v){const q=encodeURIComponent([v.name,v.area].filter(Boolean).join(", "));return /iPhone|iPad|Macintosh/.test(navigator.userAgent)?`https://maps.apple.com/?q=${q}`:`https://www.google.com/maps/search/?api=1&query=${q}`;}
 function nav(){
@@ -644,7 +665,7 @@ function sheet(){
     h=`<h2>${s.id?"Edit venue":"Add venue"}</h2><p class="sub">Venues show up for everyone.</p>
     <form id="f-venue">
       <label class="field">Name<input id="v-name" required maxlength="40" value="${esc(v.name)}"></label>
-      <label class="field">Neighborhood or address<input id="v-area" maxlength="60" value="${esc(v.area||"")}"></label>
+      <label class="field">Street address<input id="v-area" maxlength="120" placeholder="e.g. 1911 Division St, Nashville, TN 37203" value="${esc(v.area||"")}"></label>
       <label class="field">Type<select id="v-kind">${KINDS.map(k=>`<option${v.kind===k?" selected":""}>${k}</option>`).join("")}</select></label>
       <button class="cta" style="width:100%" type="submit">${I("check")}${s.id?"Save":"Add venue"}</button></form>
     ${s.id?`<button class="btn sec" style="width:100%;margin-top:10px;color:#ff9fbf" data-a="delvenue:${s.id}">${U.confirm==="delv"?"Tap again to delete":"Delete venue"}</button>`:""}`;
@@ -800,9 +821,14 @@ async function submit(id){
       track("orbit_link");U.sheet=null;await reload();toast(`Linked with ${o.name}`);
     }else if(id==="f-venue"){
       const data={name:g("v-name"),area:g("v-area"),kind:g("v-kind")};
+      const old=U.sheet.id?venueById(U.sheet.id):null;let note="Saved";
+      if(data.area&&(!old||old.area!==data.area||old.lat==null)){
+        const c=await geocode(data.area);
+        if(c)Object.assign(data,c);else{Object.assign(data,{lat:null,lng:null});note="Saved, but that address wasn't found on the map, so the Uber button is hidden. Check the address.";}
+      }else if(!data.area)Object.assign(data,{lat:null,lng:null});
       if(U.sheet.id)ok(await sb.from("venues").update(data).eq("id",U.sheet.id));
       else ok(await sb.from("venues").insert({...data,sort:D.venues.length}));
-      U.sheet=null;await reload();toast("Saved");
+      U.sheet=null;await reload();toast(note);
     }else if(id==="f-feedback"){
       ok(await sb.from("feedback").insert({user_id:uid,name:me()?me().name:"",text:g("fb-text"),device:navigator.userAgent.slice(0,200)}));
       track("feedback");U.sheet=null;keepScroll=true;render();toast("Thanks. We read every one.");
@@ -822,6 +848,7 @@ app.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.m
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&U.sheet){U.sheet=null;U.pending=null;keepScroll=true;render();}});
 app.addEventListener("input",e=>{if(e.target.id==="q"){U.q=e.target.value;renderMain();}});
 app.addEventListener("submit",e=>{e.preventDefault();submit(e.target.id);});
+app.addEventListener("click",e=>{const t=e.target.closest("[data-track]");if(t)track(t.dataset.track);});
 setInterval(()=>{const c=document.getElementById("clock");if(c)c.textContent=fmtTime(Date.now());},30e3);
 
 /* ---------- boot ---------- */
@@ -872,6 +899,7 @@ if(!SUPABASE_URL||!SUPABASE_ANON_KEY){
       const a=await sb.from("admins").select("user_id").eq("user_id",uid);admin=!a.error&&a.data.length>0;
       await reload();
       track("visit");
+      backfillCoords();
       sb.channel("nitelife").on("postgres_changes",{event:"*",schema:"public"},reloadSoon).subscribe();
       setInterval(()=>{if(!document.hidden)reload().catch(()=>{});},30e3);
       document.addEventListener("visibilitychange",()=>{if(!document.hidden)reloadSoon();});
