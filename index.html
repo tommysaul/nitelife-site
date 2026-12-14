@@ -18,10 +18,38 @@
 .convo{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.convo:last-child{border-bottom:0}
 .convo .m{flex:1;min-width:0}.convo .who{font-weight:600}.convo .s{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dotn{display:inline-block;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--grad);color:#fff;font-size:11px;line-height:18px;text-align:center;vertical-align:1px}
+.pushcard{position:relative}.pushcard .x{position:absolute;top:10px;right:10px;color:var(--muted);width:28px;height:28px;display:grid;place-items:center}
+.steps{padding-left:20px;margin:0 0 10px;display:flex;flex-direction:column;gap:10px;font-size:14.5px;line-height:1.4}
+.storyrow{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px 4px;scrollbar-width:none}.storyrow::-webkit-scrollbar{display:none}
+.sbub{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;width:66px;flex:none;font-size:11.5px;color:var(--muted);background:none;border:0;padding:0;cursor:pointer}
+.sbub .sl{max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sring{display:inline-block;padding:2.5px;border-radius:50%;background:var(--grad)}.sring.seen{background:rgba(255,255,255,.18)}.sring.none{background:transparent}
+.sring .av{border:2.5px solid var(--bg);box-sizing:content-box}
+.sadd{cursor:pointer}.sbub .plus{position:absolute;right:2px;top:44px;width:22px;height:22px;border-radius:50%;background:var(--grad);display:grid;place-items:center;border:2px solid var(--bg);color:#fff;cursor:pointer}.sbub .plus svg{width:13px;height:13px}
+.viewer~.overlay,.overlay{z-index:90}
+.viewer{position:absolute;inset:0;z-index:70;background:#000;display:flex;flex-direction:column;color:#fff}
+.vbars{display:flex;gap:4px;padding:10px 10px 0}.vbars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3)}.vbars i.on{background:#fff}
+.vtop{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:14px;line-height:1.3}
+.vx{margin-left:auto;width:36px;height:36px;display:grid;place-items:center;color:#fff;flex:none}
+.vimg{position:relative;flex:1;min-height:0;display:grid;place-items:center}.vimg img.ph{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.vtap{position:absolute;top:0;bottom:0;background:none;border:0}.vtap.l{left:0;width:33%}.vtap.r{right:0;width:67%}
+.vcap{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px calc(14px + env(safe-area-inset-bottom));font-size:15px}
+.vbtn{height:34px;padding:0 12px;border-radius:17px;background:rgba(255,255,255,.14);color:#fff;font-size:13px;display:inline-flex;align-items:center;gap:4px}.vbtn svg{width:14px;height:14px}
+.vphotos{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}.vphotos button{flex:none;position:relative;padding:0;border:0;background:none}.vphotos img{width:78px;height:112px;object-fit:cover;border-radius:10px;display:block}.vphotos span{position:absolute;left:6px;bottom:5px;font-size:11px;color:#fff;text-shadow:0 1px 3px #000}
+.storyprev{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:14px;background:#000;margin-bottom:12px}
+.avedit{position:relative;padding:0;border:0;background:none;cursor:pointer}.avedit .cam{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#fff;border:2px solid var(--bg)}.avedit .cam svg{width:12px;height:12px}
 .ghostbtn.uber{background:#fff;color:#000;border-color:#fff;text-decoration:none;font-weight:700;padding:0 18px;justify-content:center}
 </style>
 </head><body>
 <title>NiteLife</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NiteLife">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#07060f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Outfit:wght@300;400;500;600;700&family=Yellowtail&display=swap">
 <style>
@@ -370,7 +398,7 @@ h3{margin:18px 0 10px;font-size:16px;font-weight:600}
 <aside class="aside">
   <img class="biglogo" id="biglogo" alt="NiteLife logo">
   <p>See where your friends are going tonight, and tell them where you're headed.</p>
-  <p class="hint"><b>Beta.</b> Open it on your phone, tap <b>I'm going</b> on a spot, and follow your friends. No password, no email. Tap the chat bubble to tell us what you think.</p>
+  <p class="hint"><b>Beta.</b> Open it on your phone, add your friends, and tap <b>I'm going</b> on a spot. Add NiteLife to your Home Screen to get an alert when friends pick a spot. Tap the chat bubble to tell us what you think.</p>
 </aside>
 <div class="phone" id="app"></div>
 
@@ -428,11 +456,11 @@ const NEON=["#ff3b6b","#9b5cff","#2f8bff","#ff4f8b","#36e39b","#f6b443","#3fb4ff
 const HOUR=3600e3, TONIGHT=12*HOUR;
 const LABELS={visit:"Visits",signup:"Sign-ups",tab_tonight:"Opened Tonight tab",tab_friends:"Opened Friends tab",tab_orbits:"Opened Orbits tab",open_venue:"Opened a venue",
   plan_set:"Picked a spot (I'm going)",plan_notified:"Sent a plan to followers/orbits",plan_cleared:"Cleared a plan",plan_texted:"Texted their plan",follow:"Followed someone",unfollow:"Unfollowed someone",
-  rate:"Rated a venue",invite:"Shared invite link",orbit_create:"Created an orbit",orbit_join:"Joined an orbit",orbit_link:"Linked two orbits",orbit_invite:"Shared an orbit code",orbit_add_member:"Added a friend to an orbit",feedback:"Sent feedback",uber_tap:"Tapped Get an Uber",directions_tap:"Tapped Directions",friend_request:"Sent a friend request",friend_accept:"Accepted a friend request",unfriend:"Removed a friend",cancel_request:"Canceled a request",open_chat:"Opened a chat",message_sent:"Sent a message",signin:"Signed in on another device",set_passcode:"Set a passcode"};
+  rate:"Rated a venue",invite:"Shared invite link",orbit_create:"Created an orbit",orbit_join:"Joined an orbit",orbit_link:"Linked two orbits",orbit_invite:"Shared an orbit code",orbit_add_member:"Added a friend to an orbit",feedback:"Sent feedback",uber_tap:"Tapped Get an Uber",directions_tap:"Tapped Directions",friend_request:"Sent a friend request",friend_accept:"Accepted a friend request",unfriend:"Removed a friend",cancel_request:"Canceled a request",open_chat:"Opened a chat",message_sent:"Sent a message",signin:"Signed in on another device",set_passcode:"Set a passcode",push_on:"Turned on notifications",push_declined:"Declined notifications",push_test:"Sent a test notification",visit_homescreen:"Opened from Home Screen",story_post:"Posted a story photo",story_view:"Viewed a story",story_report:"Reported a photo",story_delete:"Deleted a story photo",avatar_set:"Set a profile photo"};
 
 /* ---------- state ---------- */
-const D={venues:[],users:{},ratings:[],orbits:[],following:new Set(),followers:new Set(),notifs:[],summary:[],feedback:[],counts:{},messages:[]};
-const U={tab:"tonight",venue:null,orbit:null,chat:null,sheet:null,q:"",confirm:null,ready:false,error:null,pending:null};
+const D={venues:[],users:{},ratings:[],orbits:[],following:new Set(),followers:new Set(),notifs:[],summary:[],feedback:[],counts:{},messages:[],stories:[],reports:[]};
+const U={tab:"tonight",venue:null,orbit:null,chat:null,viewer:null,sheet:null,q:"",confirm:null,ready:false,error:null,pending:null};
 let uid=null, sb=null, admin=false, hasLogin=false;
 const LOGIN_DOMAIN="users.nitelife.app";
 const loginEmail=u=>`${u}@${LOGIN_DOMAIN}`;
@@ -466,9 +494,48 @@ function convos(){
   return Object.entries(m).map(([id,list])=>({id,last:list.reduce((a,b)=>a.at>b.at?a:b),unread:list.filter(x=>x.to===uid&&!x.read).length})).sort((a,b)=>b.last.at-a.last.at);
 }
 const unreadMsgs=()=>D.messages.filter(x=>x.to===uid&&!x.read).length;
+
+/* ---------- phone notifications ---------- */
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const pushSupported=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+let pushOn=false,pushKey=null;
+function pushState(){
+  if(isIOS&&!isStandalone())return "install";
+  if(!pushSupported())return "unsupported";
+  if(Notification.permission==="denied")return "denied";
+  if(Notification.permission==="granted"&&pushOn)return "on";
+  return "off";
+}
+const b64uBytes=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const r=atob(s);return Uint8Array.from(r,c=>c.charCodeAt(0));};
+async function getPushKey(){if(pushKey)return pushKey;const r=await sb.functions.invoke("push",{body:{getKey:true}});if(r.error||!r.data||!r.data.publicKey)throw r.error||new Error("no key");pushKey=r.data.publicKey;return pushKey;}
+async function saveSub(sub){const j=sub.toJSON();const r=await sb.rpc("save_push_subscription",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent.slice(0,200)});if(r.error)throw r.error;}
+async function enablePush(){
+  const perm=await Notification.requestPermission();
+  if(perm!=="granted"){track("push_declined");keepScroll=true;render();toast(perm==="denied"?"Notifications are blocked. You can allow them in Settings.":"Notifications not turned on.");return;}
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uBytes(await getPushKey())});
+  await saveSub(sub);pushOn=true;track("push_on");keepScroll=true;render();toast("Notifications on");
+}
+async function syncPush(){ // keep this phone tied to whoever is signed in
+  try{if(!pushSupported()||Notification.permission!=="granted"||!me())return;const reg=await navigator.serviceWorker.getRegistration();if(!reg)return;
+    const sub=await reg.pushManager.getSubscription();if(!sub)return;await saveSub(sub);if(!pushOn){pushOn=true;soon();}}catch(e){console.warn(e);}
+}
+async function dropPush(){try{const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();if(sub)await sb.rpc("remove_push_subscription",{p_endpoint:sub.endpoint});pushOn=false;}catch(e){}}
+function pushCard(where){
+  if(!me())return "";
+  const st=pushState();if(st==="on"||st==="unsupported")return where==="profile"&&st==="on"?`<div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><div><div style="font-weight:600">${I("bell")} Notifications are on</div><div class="note">You'll get alerts when friends pick a spot or message you.</div></div></div><button class="btn sec" style="margin-top:10px" data-a="testpush">Send me a test</button></div>`:"";
+  if(where==="home"&&U.pushHidden)return "";
+  const msg={install:"Add NiteLife to your Home Screen to get alerts when friends pick a spot.",off:"Get an alert when friends pick a spot or message you.",denied:"Notifications are blocked for NiteLife on this phone."}[st];
+  const btn={install:`<button class="btn pri" data-a="sheet:pushhelp">Show me how</button>`,off:`<button class="btn pri" data-a="enablepush">${I("bell")}Turn on notifications</button>`,denied:`<button class="btn sec" data-a="sheet:pushhelp">How to fix</button>`}[st];
+  return `<div class="card pushcard"${where==="profile"?' style="margin-top:14px"':""}>${where==="home"?`<button class="x" data-a="hidepush" aria-label="Hide">${I("x")}</button>`:""}<div style="font-weight:600;margin-bottom:2px">${I("bell")} Phone notifications</div><div class="note" style="margin-bottom:10px">${msg}</div>${btn}</div>`;
+}
 const nameOf=u=>u?u.name:"Someone";
-function av(name,sz=28,ring=false){
-  const n=String(name||"?").trim()||"?";
+function av(x,sz=28,ring=false){
+  const u=x&&typeof x==="object"?x:null;
+  const n=String((u?u.name:x)||"?").trim()||"?";
+  if(u&&u.avatar)return `<span class="av${ring?" ring":""}" style="width:${sz}px;height:${sz}px;padding:0;overflow:hidden;background:#222"><img src="${esc(u.avatar)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block"></span>`;
   return `<span class="av${ring?" ring":""}" style="--h:${hash(n)%360};width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.42)}px">${esc(n[0].toUpperCase())}</span>`;
 }
 function stack(names,max=3){
@@ -490,6 +557,58 @@ function share(text,url){
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Copied. Paste it anywhere."),()=>toast(t));
 }
 
+/* ---------- photos ---------- */
+const urlCache={};
+async function storyUrls(paths){
+  const need=paths.filter(p=>!urlCache[p]||Date.now()-urlCache[p].at>45*60e3);
+  if(need.length){const r=await sb.storage.from("stories").createSignedUrls(need,3600);if(!r.error)(r.data||[]).forEach(x=>{if(x.signedUrl)urlCache[x.path]={url:x.signedUrl,at:Date.now()};});}
+  return p=>urlCache[p]&&urlCache[p].url;
+}
+async function toJpeg(file,max,square){
+  let img;try{img=await createImageBitmap(file,{imageOrientation:"from-image"});}
+  catch(e){img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("Couldn't read that photo"));i.src=URL.createObjectURL(file);});}
+  const w=img.width,h=img.height;let sx=0,sy=0,sw=w,sh=h;
+  if(square){const m=Math.min(w,h);sx=(w-m)/2;sy=(h-m)/2;sw=sh=m;}
+  const k=Math.min(1,max/Math.max(sw,sh)),cw=Math.round(sw*k),ch=Math.round(sh*k);
+  const c=document.createElement("canvas");c.width=cw;c.height=ch;c.getContext("2d").drawImage(img,sx,sy,sw,sh,0,0,cw,ch);
+  return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("Couldn't process that photo")),"image/jpeg",0.82));
+}
+let seenStories=new Set();try{seenStories=new Set(JSON.parse(localStorage.getItem("nl_seen")||"[]"));}catch(e){}
+function markSeen(id){if(seenStories.has(id))return;seenStories.add(id);try{localStorage.setItem("nl_seen",JSON.stringify([...seenStories].slice(-300)));}catch(e){}}
+function storyGroups(){
+  const by={};D.stories.forEach(st=>{(by[st.user]=by[st.user]||[]).push(st);});
+  Object.values(by).forEach(l=>l.sort((a,b)=>a.at-b.at));
+  const ids=Object.keys(by).filter(id=>id!==uid&&D.users[id]).sort((a,b)=>{const ua=by[a].some(x=>!seenStories.has(x.id)),ub=by[b].some(x=>!seenStories.has(x.id));return (ub-ua)||(by[b][by[b].length-1].at-by[a][by[a].length-1].at);});
+  return {by,order:ids};
+}
+function storiesRow(){
+  if(!me())return "";
+  const {by,order}=storyGroups(),mine=by[uid]||[];
+  const bub=(id,label,inner,seen,a)=>`<button class="sbub" data-a="${a}"><span class="sring${seen?" seen":""}">${inner}</span><span class="sl">${esc(label)}</span></button>`;
+  return `<div class="storyrow">
+    <div class="sbub"><span class="sadd" role="button" tabindex="0" data-a="${mine.length?"viewstories:"+uid:"addstory"}"><span class="sring${mine.length?"":" none"}">${av(me(),56)}</span></span><span class="plus" role="button" tabindex="0" data-a="addstory" aria-label="Add to your story">${I("plus")}</span><span class="sl">Your story</span></div>
+    ${order.map(id=>bub(id,D.users[id].name.split(" ")[0],av(D.users[id],56),by[id].every(x=>seenStories.has(x.id)),"viewstories:"+id)).join("")}
+  </div>`;
+}
+function viewerHtml(){
+  const v=U.viewer;if(!v)return "";
+  const st=D.stories.find(x=>x.id===v.ids[v.i]);if(!st){U.viewer=null;return "";}
+  const u=D.users[st.user]||{name:"Someone"};
+  const seg=v.ids.map((id,i)=>({id,i,u:(D.stories.find(x=>x.id===id)||{}).user})).filter(x=>x.u===st.user);
+  const mine=st.user===uid;
+  return `<div class="viewer" role="dialog" aria-label="Story">
+    <div class="vbars">${seg.map(x=>`<i class="${x.i<=v.i?"on":""}"></i>`).join("")}</div>
+    <div class="vtop">${av(u,34)}<div style="min-width:0"><b>${esc(u.name)}</b> is at <b>${esc(st.venueName||"a spot")}</b><div class="note" style="color:rgba(255,255,255,.7)">${ago(st.at)}</div></div>
+      <button class="vx" data-a="closeviewer" aria-label="Close">${I("x")}</button></div>
+    <div class="vimg">${st.url?`<img class="ph" src="${esc(st.url)}" alt="Photo by ${esc(u.name)} at ${esc(st.venueName)}">`:`<p class="note" style="color:#aaa">Loading…</p>`}
+      <button class="vtap l" data-a="storyprev" aria-label="Previous"></button><button class="vtap r" data-a="storynext" aria-label="Next"></button></div>
+    <div class="vcap">${st.caption?`<span style="flex:1">${esc(st.caption)}</span>`:`<span style="flex:1"></span>`}
+      ${mine||isAdmin()?`<button class="vbtn" data-a="delstory:${st.id}">${U.confirm==="delst:"+st.id?"Tap again to delete":I("x")+"Delete"}</button>`:""}
+      ${!mine?`<button class="vbtn" data-a="reportstory:${st.id}">Report</button>`:""}
+      ${st.venueId&&venueById(st.venueId)?`<button class="vbtn" data-a="venue:${st.venueId}">See spot</button>`:""}</div>
+  </div>`;
+}
+
 /* ---------- screens ---------- */
 function header(){
   const unread=D.notifs.filter(n=>!n.read).length;
@@ -497,7 +616,7 @@ function header(){
     <div class="brandrow">${logo()}<img class="wordimg" src="${LOGO_WORD}" alt="NiteLife"><span class="clock" id="clock">${fmtTime(Date.now())}</span>
       ${me()?`<button class="iconbtn" data-a="sheet:notifs" aria-label="Notifications">${I("bell")}${unread?'<i class="badge"></i>':""}</button>`:""}
       <button class="iconbtn" data-a="sheet:feedback" aria-label="Send feedback">${I("chat")}</button>
-      ${me()?`<button data-a="sheet:profile" aria-label="Your profile">${av(me().name,34,true)}</button>`:`<button class="fbtn" data-a="sheet:signup">Sign up</button>`}</div>
+      ${me()?`<button data-a="sheet:profile" aria-label="Your profile">${av(me(),34,true)}</button>`:`<button class="fbtn" data-a="sheet:signup">Sign up</button>`}</div>
     <div class="searchrow"><label class="search">${I("search")}<input id="q" type="search" placeholder="${U.tab==="friends"?"Find friends by name or @username":"Search venues"}" value="${esc(U.q)}" autocomplete="off"></label></div>
   </header>`;
 }
@@ -514,7 +633,7 @@ function venueRow(v){
     <div><div class="vname">${esc(v.name)}</div><div class="vsub">${esc([v.area,v.kind].filter(Boolean).join(" · "))}</div></div>
     <button class="nbtn${mine?" done":""}" data-a="go:${v.id}">${mine?I("check")+"Going":"I'm going"}</button>
     <div class="vtags">${n?`<span class="pill" style="background:var(--grad)">${n} going</span>`:`<span class="pill ghost">No one yet</span>`}
-      ${fr.length?`${stack(fr.map(nameOf))}<span class="note">${fr.length} friend${fr.length===1?"":"s"}</span>`:""}
+      ${fr.length?`${stack(fr)}<span class="note">${fr.length} friend${fr.length===1?"":"s"}</span>`:""}
       ${r?`<span class="pill ghost">★ ${r.avg.toFixed(1)} (${r.n})</span>`:""}</div>
   </div>`;
 }
@@ -522,14 +641,14 @@ function tonightMain(){
   const q=U.q.trim().toLowerCase();
   const list=D.venues.filter(v=>!q||(v.name+" "+(v.area||"")+" "+v.kind).toLowerCase().includes(q))
     .sort((a,b)=>goingCount(b.id)-goingCount(a.id)||(a.order||0)-(b.order||0)||a.name.localeCompare(b.name));
-  return `${planStrip()}
+  return `${storiesRow()}${planStrip()}${pushCard("home")}
   <div class="sec-h"><h2>Where's everyone going?</h2>${isAdmin()?`<button class="link" data-a="sheet:venueform">${I("plus")} Add venue</button>`:""}</div>
   <p class="note" style="margin:-4px 0 10px">Tap <b>I'm going</b> on a spot. Only your friends and orbits see who's going. Everyone else just sees the count.</p>
   <div class="vlist">${list.map(venueRow).join("")||`<div class="empty">${q?"No venues match.":isAdmin()?"No venues yet. Tap Add venue to start the list.":"Venues are coming soon."}</div>`}</div>`;
 }
 function personRow(u,extra=""){
   const p=planOf(u),v=p&&venueById(p.venueId),rel=relation(u.id);
-  return `<div class="plan" role="button" tabindex="0" data-a="person:${u.id}">${av(u.name,40)}
+  return `<div class="plan" role="button" tabindex="0" data-a="person:${u.id}">${av(u,40)}
     <div><div class="who">${esc(u.name)}</div><div class="what">${p?`Going to <b style="color:var(--text)">${esc(v.name)}</b>${p.time!=="Now"?` · ${esc(p.time)}`:" now"}`:`@${esc(u.username)}${rel==="friends"||u.id===uid?" · no plan yet":""}`}</div>${extra}</div>
     <div class="side">${friendBtn(u.id)}</div></div>`;
 }
@@ -546,7 +665,7 @@ function friendsMain(){
   const sent=[...D.following].filter(id=>!D.followers.has(id)).map(id=>D.users[id]).filter(Boolean);
   const cv=convos().filter(c=>D.users[c.id]);
   return `${incoming.length?`<div class="sec-h"><h2>Friend requests</h2></div><div class="plans">${incoming.map(u=>personRow(u)).join("")}</div>`:""}
-  ${cv.length?`<div class="sec-h"><h2>Messages</h2></div><div class="card" style="padding:2px 14px">${cv.slice(0,8).map(c=>{const u=D.users[c.id];return `<div class="convo" role="button" tabindex="0" data-a="chat:${c.id}">${av(u.name,40)}<div class="m"><div class="who">${esc(u.name)}${c.unread?` <span class="dotn">${c.unread}</span>`:""}</div><div class="s">${c.last.from===uid?"You: ":""}${esc(c.last.body.slice(0,60))}</div></div><span class="note">${ago(c.last.at)}</span></div>`;}).join("")}</div>`:""}
+  ${cv.length?`<div class="sec-h"><h2>Messages</h2></div><div class="card" style="padding:2px 14px">${cv.slice(0,8).map(c=>{const u=D.users[c.id];return `<div class="convo" role="button" tabindex="0" data-a="chat:${c.id}">${av(u,40)}<div class="m"><div class="who">${esc(u.name)}${c.unread?` <span class="dotn">${c.unread}</span>`:""}</div><div class="s">${c.last.from===uid?"You: ":""}${esc(c.last.body.slice(0,60))}</div></div><span class="note">${ago(c.last.at)}</span></div>`;}).join("")}</div>`:""}
   <div class="sec-h"><h2>Your friends tonight</h2><button class="link" data-a="invite">${I("share")} Invite</button></div>
   ${fr.length?"":`<p class="note" style="margin:-4px 0 10px">Search a name above and tap <b>Add friend</b>. Once they add you back, you'll see each other's plans and can message.</p>`}
   <div class="plans">${withPlan.map(u=>personRow(u)).join("")}</div>
@@ -559,7 +678,7 @@ function chatDetail(){
   const msgs=D.messages.filter(m=>(m.from===uid&&m.to===u.id)||(m.from===u.id&&m.to===uid)).sort((a,b)=>a.at-b.at);
   const can=isFriend(u.id);
   return `<div class="detail chat">
-    <div class="chathead"><button class="iconbtn sq" data-a="back" aria-label="Back">${I("back")}</button><span role="button" tabindex="0" data-a="person:${u.id}" style="display:flex;align-items:center;gap:10px">${av(u.name,34)}<span><b>${esc(u.name)}</b><br><span class="note">@${esc(u.username)}</span></span></span></div>
+    <div class="chathead"><button class="iconbtn sq" data-a="back" aria-label="Back">${I("back")}</button><span role="button" tabindex="0" data-a="person:${u.id}" style="display:flex;align-items:center;gap:10px">${av(u,34)}<span><b>${esc(u.name)}</b><br><span class="note">@${esc(u.username)}</span></span></span></div>
     <div class="chatlist" id="chatlist">${msgs.map(m=>`<div class="bub ${m.from===uid?"me":"them"}">${esc(m.body)}<div class="t">${fmtTime(m.at)}</div></div>`).join("")||`<p class="note" style="text-align:center;margin-top:30px">Say hi to ${esc(u.name.split(" ")[0])}.</p>`}</div>
     ${can?`<form class="composer" id="f-msg"><input id="msg-input" maxlength="1000" placeholder="Message" autocomplete="off" enterkeyhint="send"><button type="submit">Send</button></form>`:`<div class="composer"><p class="note" style="margin:auto">You can only message friends.</p></div>`}
   </div>`;
@@ -567,7 +686,7 @@ function chatDetail(){
 function orbitCard(o){
   const mem=o.members.map(id=>D.users[id]).filter(Boolean),going=mem.filter(planOf);
   return `<div class="card orbit" role="button" tabindex="0" data-a="orbit:${o.id}">
-    <div class="hd"><div><div class="nm">${esc(o.name)}</div><div class="ct">${mem.length} member${mem.length===1?"":"s"}${o.collabs&&o.collabs.length?` · linked with ${o.collabs.length} orbit${o.collabs.length===1?"":"s"}`:""}</div></div>${stack(mem.map(nameOf))}</div>
+    <div class="hd"><div><div class="nm">${esc(o.name)}</div><div class="ct">${mem.length} member${mem.length===1?"":"s"}${o.collabs&&o.collabs.length?` · linked with ${o.collabs.length} orbit${o.collabs.length===1?"":"s"}`:""}</div></div>${stack(mem)}</div>
     <div class="move">${going.length?`<b>${going.length} of ${mem.length}</b> have a plan tonight`:"No plans yet tonight"}</div></div>`;
 }
 function orbitsMain(){
@@ -591,7 +710,7 @@ function orbitDetail(){
     <div class="note" style="font-size:12.5px">Code <b style="color:var(--text);letter-spacing:.08em">${esc(o.code)}</b> · share it so friends can join</div>
     ${linked.length?`<div class="fchips" style="margin-top:10px">${linked.map(l=>`<span class="pill ghost">Linked: ${esc(l.name)}</span>`).join("")}</div>`:""}
     <h3>Where everyone's going</h3>
-    ${groups.map(([vid,us])=>`<div class="card" style="margin-bottom:8px" role="button" tabindex="0" data-a="venue:${vid}"><div class="row" style="justify-content:space-between"><div><div style="font-weight:600">${esc(venueById(vid).name)}</div><div class="note">${us.map(u=>esc(u.name)).join(", ")}</div></div>${stack(us.map(nameOf))}</div></div>`).join("")||`<div class="empty">No plans yet. Be the first: pick a spot on Tonight.</div>`}
+    ${groups.map(([vid,us])=>`<div class="card" style="margin-bottom:8px" role="button" tabindex="0" data-a="venue:${vid}"><div class="row" style="justify-content:space-between"><div><div style="font-weight:600">${esc(venueById(vid).name)}</div><div class="note">${us.map(u=>esc(u.name)).join(", ")}</div></div>${stack(us)}</div></div>`).join("")||`<div class="empty">No plans yet. Be the first: pick a spot on Tonight.</div>`}
     <h3>Members (${o.members.length})</h3>
     <div class="plans">${o.members.map(id=>D.users[id]).filter(Boolean).map(u=>personRow(u)).join("")}</div>
     <div class="row" style="flex-wrap:wrap;margin-top:14px">
@@ -613,8 +732,9 @@ function venueDetail(){
       <div class="tagrow"><span class="pill ghost">${esc(v.kind)}</span>${r?`<span class="pill ghost">★ ${r.avg.toFixed(1)} · ${r.n} rating${r.n===1?"":"s"}</span>`:""}</div>
       <div class="card">
         <div style="font-weight:600;margin-bottom:8px">${total?`${total} going tonight`:"No one's going yet"}</div>
-        <div class="plans">${g.map(u=>`<div class="prow" role="button" tabindex="0" data-a="person:${u.id}">${av(u.name,34)}<div class="m"><div>${esc(u.name)}${u.id===uid?" (you)":""}</div><div class="s">${u.plan.time==="Now"?"There now":`Around ${esc(u.plan.time)}`}${isFriend(u.id)?" · friend":u.id===uid?"":" · in your orbit"}</div></div></div>`).join("")}${others?`<p class="note" style="margin-top:6px">${g.length?"+ ":""}${others} ${others===1?"person":"people"} you're not friends with</p>`:""}${!total?`<p class="note">Be the first. Your friends will see it.</p>`:""}</div>
+        <div class="plans">${g.map(u=>`<div class="prow" role="button" tabindex="0" data-a="person:${u.id}">${av(u,34)}<div class="m"><div>${esc(u.name)}${u.id===uid?" (you)":""}</div><div class="s">${u.plan.time==="Now"?"There now":`Around ${esc(u.plan.time)}`}${isFriend(u.id)?" · friend":u.id===uid?"":" · in your orbit"}</div></div></div>`).join("")}${others?`<p class="note" style="margin-top:6px">${g.length?"+ ":""}${others} ${others===1?"person":"people"} you're not friends with</p>`:""}${!total?`<p class="note">Be the first. Your friends will see it.</p>`:""}</div>
       </div>
+      ${(()=>{const ph=D.stories.filter(x=>x.venueId===v.id&&x.url).sort((a,b)=>b.at-a.at);return ph.length?`<div class="card"><div style="font-weight:600;margin-bottom:8px">Photos from tonight</div><div class="vphotos">${ph.map(x=>`<button data-a="viewstory:${x.id}:${v.id}" aria-label="Photo by ${esc(nameOf(D.users[x.user]))}"><img src="${esc(x.url)}" alt=""><span>${esc(nameOf(D.users[x.user]).split(" ")[0])}</span></button>`).join("")}</div></div>`:"";})()}
       <div class="card">
         <div style="font-weight:600;margin-bottom:2px">Rate it</div>
         <div class="note" style="margin-bottom:8px">${mr?"Your rating. Tap to change.":"How good is this spot?"}</div>
@@ -678,6 +798,33 @@ function sheet(){
     </form>
     <p class="note" style="text-align:center;margin-top:12px">Made your account before passcodes existed? Open NiteLife on the device you signed up on and set one in your profile.</p>
     <button class="link" style="display:block;margin:10px auto 0" data-a="sheet:signup">New here? Sign up</button>`;
+  }else if(s.type==="poststory"){
+    const pl=planOf(me());
+    h=`<h2>Add to your story</h2><p class="sub">Your friends and orbits see it for 24 hours.</p>
+    <img class="storyprev" src="${esc(s.preview)}" alt="Your photo">
+    <form id="f-story">
+      <label class="field">Where are you?<select id="st-venue" required><option value="">Pick a spot</option>${D.venues.map(v=>`<option value="${v.id}"${(s.venueId||(pl&&pl.venueId))===v.id?" selected":""}>${esc(v.name)}</option>`).join("")}</select></label>
+      <label class="field">Caption (optional)<input id="st-cap" maxlength="140" placeholder="What's it like?" value="${esc(s.cap||"")}"></label>
+      <button class="cta" style="width:100%" type="submit" ${s.busy?"disabled":""}>${s.busy?"Posting…":I("plus")+"Post to your story"}</button>
+    </form>`;
+  }else if(s.type==="report"){
+    h=`<h2>Report this photo</h2><p class="sub">The NiteLife team will review it and remove it if it breaks the rules.</p>
+    <form id="f-report">${["Shows someone without their permission","Inappropriate or explicit","Harassment or bullying","Something else"].map((r,i)=>`<label class="opt" style="cursor:pointer"><input type="radio" name="rr" value="${r}" ${i===0?"checked":""} style="accent-color:#8b5cf6"><span class="m"><div>${r}</div></span></label>`).join("")}
+    <button class="cta" style="width:100%;margin-top:8px" type="submit">Send report</button></form>`;
+  }else if(s.type==="pushhelp"){
+    const denied=pushState()==="denied";
+    h=denied?`<h2>Turn notifications back on</h2><p class="sub">You blocked them earlier, so your phone won't ask again.</p>
+      <div class="card"><b>iPhone:</b> Settings → Notifications → NiteLife → Allow Notifications.<br><br><b>Android or computer:</b> tap the lock icon next to the web address → Notifications → Allow.</div>
+      <p class="note" style="margin-top:12px">Then come back here and tap <b>Turn on notifications</b>.</p>`
+    :`<h2>Get NiteLife on your Home Screen</h2><p class="sub">iPhones only send alerts to sites added to the Home Screen. It takes 20 seconds.</p>
+      <ol class="steps">
+        <li><b>Set a passcode first</b> if you haven't (Profile → Set a passcode). The Home Screen app is separate from Safari, so you'll sign in there.</li>
+        <li>In Safari, tap the <b>Share</b> button (square with an arrow).</li>
+        <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+        <li>Open <b>NiteLife</b> from your Home Screen and sign in with your username and passcode.</li>
+        <li>Tap <b>Turn on notifications</b> and choose <b>Allow</b>.</li>
+      </ol>
+      ${hasLogin?"":`<button class="btn pri" style="width:100%;margin-top:6px" data-a="sheet:profile">Set my passcode</button>`}`;
   }else if(s.type==="go"){
     const v=venueById(s.venueId),mo=myOrbits();
     h=`<h2>Going to ${esc(v.name)}</h2><p class="sub">Pick a time. Your friends will see it.</p>
@@ -687,22 +834,23 @@ function sheet(){
     <button class="cta" style="width:100%;margin-top:6px" data-a="confirmgo" ${s.busy?"disabled":""}>${I("nav")}${s.busy?"Saving…":"I'm going"}</button>`;
   }else if(s.type==="person"){
     const u=D.users[s.id];if(!u)return "";const p=planOf(u),rel=relation(u.id);
-    h=`<div class="row" style="gap:14px;margin-bottom:12px">${av(u.name,58,true)}<div><h2>${esc(u.name)}</h2><div class="note" style="font-size:13px">@${esc(u.username)}</div></div></div>
+    h=`<div class="row" style="gap:14px;margin-bottom:12px">${av(u,58,true)}<div><h2>${esc(u.name)}</h2><div class="note" style="font-size:13px">@${esc(u.username)}</div></div></div>
     <div class="card" style="margin-bottom:12px">${p?`<div class="note">Tonight</div><div style="font-weight:600;font-size:16px;margin-top:2px">${esc(venueById(p.venueId).name)}${p.time!=="Now"?` · ${esc(p.time)}`:" · there now"}</div><div class="note">set ${ago(p.at)}</div>
       <button class="btn sec" style="margin-top:10px" data-a="venue:${p.venueId}">See who's going</button>`:(rel==="friends"||u.id===uid?`<div class="note">No plan yet tonight.</div>`:`<div class="note">${rel==="incoming"?"Accept their request to see their plans and message them.":rel==="requested"?"Request sent. Once they accept, you'll see their plans and can message."  :"Add them as a friend to see their plans and message them."}</div>`)}</div>
-    ${u.id===uid?"":`<div class="row" style="gap:8px">${rel==="friends"?`<button class="btn pri" style="flex:1" data-a="chat:${u.id}">${I("chat")}Message</button>`:""}<div style="flex:1">${friendBtn(u.id,true)}</div></div>`}`;
+    ${u.id===uid?"":`<div class="row" style="gap:8px">${rel==="friends"?`<button class="btn pri" style="flex:1" data-a="chat:${u.id}">${I("chat")}Message</button>`:""}<div style="flex:1">${friendBtn(u.id,true)}</div></div>${rel==="friends"?`<button class="link" style="display:block;margin:14px auto 0;color:#ff9fbf" data-a="unfriend:${u.id}">${U.confirm==="unf:"+u.id?"Tap again to remove "+esc(u.name.split(" ")[0])+" as a friend":"Remove friend"}</button>`:""}`}`;
   }else if(s.type==="notifs"){
     h=`<h2>Notifications</h2><p class="sub">Friend requests, and when friends or your orbits pick a spot.</p>
-    ${D.notifs.slice().sort((a,b)=>b.at-a.at).slice(0,50).map(n=>`<div class="notif" role="button" tabindex="0" data-a="${n.kind==="follow"?"person:"+n.from:"venue:"+n.venueId}">${av(n.fromName,36)}<div class="m">${n.kind==="follow"?(isFriend(n.from)?`You and <b>${esc(n.fromName)}</b> are friends`:`<b>${esc(n.fromName)}</b> sent you a friend request`):`<b>${esc(n.fromName)}</b> is going to <b>${esc(n.venueName)}</b>${n.time&&n.time!=="Now"?` around ${esc(n.time)}`:" now"}${n.via?` <span class="s">· ${esc(n.via)}</span>`:""}`}<div class="s">${ago(n.at)}</div></div></div>`).join("")||`<div class="empty">Nothing yet.</div>`}`;
+    ${D.notifs.slice().sort((a,b)=>b.at-a.at).slice(0,50).map(n=>`<div class="notif" role="button" tabindex="0" data-a="${n.kind==="follow"?"person:"+n.from:"venue:"+n.venueId}">${av(D.users[n.from]||n.fromName,36)}<div class="m">${n.kind==="follow"?(isFriend(n.from)?`You and <b>${esc(n.fromName)}</b> are friends`:`<b>${esc(n.fromName)}</b> sent you a friend request`):`<b>${esc(n.fromName)}</b> is going to <b>${esc(n.venueName)}</b>${n.time&&n.time!=="Now"?` around ${esc(n.time)}`:" now"}${n.via?` <span class="s">· ${esc(n.via)}</span>`:""}`}<div class="s">${ago(n.at)}</div></div></div>`).join("")||`<div class="empty">Nothing yet.</div>`}`;
   }else if(s.type==="profile"){
     const u=me();
-    h=`<div class="row" style="gap:14px;margin-bottom:14px">${av(u.name,60,true)}<div><h2>${esc(u.name)}</h2><div class="note" style="font-size:13px">@${esc(u.username)} · ${friendIds().length} friend${friendIds().length===1?"":"s"}</div></div></div>
+    h=`<div class="row" style="gap:14px;margin-bottom:14px"><button class="avedit" data-a="pickavatar" aria-label="Change profile photo">${av(u,60,true)}<span class="cam">${I("plus")}</span></button><div><h2>${esc(u.name)}</h2><div class="note" style="font-size:13px">@${esc(u.username)} · ${friendIds().length} friend${friendIds().length===1?"":"s"}</div></div></div>
     <button class="btn pri" style="width:100%" data-a="invite">${I("share")}Invite friends</button>
     <form id="f-name" style="margin-top:14px"><label class="field">Your name<input id="p-name" required maxlength="30" value="${esc(u.name)}"></label><button class="btn sec" type="submit">Save name</button></form>
     <div class="vis" style="margin-top:14px">${I("lock")}<div class="m">Only friends and your orbits see your plans<br><span>Everyone else only sees how many people are going.</span></div></div>
     ${hasLogin?`<form id="f-pass" style="margin-top:14px"><label class="field">Change passcode<input id="pc-new" type="password" minlength="6" maxlength="40" required placeholder="6 or more characters" autocomplete="new-password"></label><button class="btn sec" type="submit">Save passcode</button></form>
       <button class="btn sec" style="width:100%;margin-top:12px" data-a="signout">${U.confirm==="signout"?"Tap again to sign out":"Sign out"}</button>`
     :`<form id="f-pass" style="margin-top:14px" class="card"><div style="font-weight:600">Set a passcode</div><div class="note" style="margin:2px 0 10px">So you can sign in as @${esc(u.username)} on your phone or any other device.</div><label class="field">Passcode<input id="pc-new" type="password" minlength="6" maxlength="40" required placeholder="6 or more characters" autocomplete="new-password"></label><button class="btn pri" type="submit">Save passcode</button></form>`}
+    ${pushCard("profile")}
     ${isAdmin()?`<button class="btn sec" style="width:100%;margin-top:14px" data-a="sheet:stats">${I("chart")}Beta stats and feedback</button>`:""}
     <div class="note" style="margin-top:16px;word-break:break-all">User ID: ${esc(uid)}</div>`;
   }else if(s.type==="neworbit"){
@@ -717,7 +865,7 @@ function sheet(){
   }else if(s.type==="addmembers"){
     const o=orbitById(U.orbit);const cands=friendIds().map(id=>D.users[id]).filter(u=>u&&!o.members.includes(u.id));
     h=`<h2>Add friends to ${esc(o.name)}</h2><p class="sub">Your friends. Or send anyone the code <b>${esc(o.code)}</b>.</p>
-    ${cands.map(u=>`<button class="opt" data-a="addmember:${u.id}">${av(u.name,32)}<span class="m"><div>${esc(u.name)}</div><div class="s">@${esc(u.username)}</div></span>${I("plus")}</button>`).join("")||`<div class="empty">All your friends are already in. Add more friends from the Friends tab.</div>`}`;
+    ${cands.map(u=>`<button class="opt" data-a="addmember:${u.id}">${av(u,32)}<span class="m"><div>${esc(u.name)}</div><div class="s">@${esc(u.username)}</div></span>${I("plus")}</button>`).join("")||`<div class="empty">All your friends are already in. Add more friends from the Friends tab.</div>`}`;
   }else if(s.type==="linkorbit"){
     h=`<h2>Link another orbit</h2><p class="sub">Planning a night with another crew? Enter their orbit's code. Both orbits will see everyone's plans together.</p>
     <form id="f-link"><label class="field">Their orbit code<input id="l-code" required maxlength="8" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.12em"></label>
@@ -745,6 +893,8 @@ function sheet(){
     <h3>What people use (all time)</h3>
     <div class="card" style="padding:6px 14px"><div class="prow note"><div class="m">Feature</div><span style="width:54px;text-align:right">Times</span><span style="width:54px;text-align:right">People</span></div>${D.summary.map(r=>`<div class="prow"><div class="m">${esc(LABELS[r.feature]||r.feature)}</div><b class="tab-num" style="width:54px;text-align:right">${r.total}</b><span class="tab-num note" style="width:54px;text-align:right;font-size:13px">${r.people}</span></div>`).join("")||`<p class="note">No activity yet.</p>`}</div>
     <p class="note" style="margin-top:8px">Full data: Supabase > Table Editor (download any table as CSV).</p>
+    <h3>Reported photos (${D.reports.length})</h3>
+    ${D.reports.map(r=>`<div class="card" style="margin-bottom:8px"><div style="font-size:13.5px"><b>${esc(r.reason)}</b></div><div class="note">Story by ${esc(nameOf(D.users[r.owner]))} at ${esc(r.venue||"a spot")} · reported ${ago(r.at)}</div><div class="row" style="margin-top:8px">${D.stories.some(x=>x.id===r.storyId)?`<button class="btn sec" data-a="viewstory:${r.storyId}:">View</button><button class="btn sec" style="color:#ff9fbf" data-a="delstory:${r.storyId}">${U.confirm==="delst:"+r.storyId?"Tap again to delete":"Delete photo"}</button>`:`<span class="note">Already removed or expired</span>`}</div></div>`).join("")||`<p class="note">None.</p>`}
     <h3>Feedback (${D.feedback.length})</h3>
     ${D.feedback.slice().sort((a,b)=>b.at-a.at).map(f=>`<div class="card" style="margin-bottom:8px"><div style="white-space:pre-wrap;font-size:13.5px">${esc(f.text)}</div><div class="note" style="margin-top:6px">${esc(f.name||"Not signed up")} · ${ago(f.at)}</div></div>`).join("")||`<p class="note">None yet.</p>`}`;
   }
@@ -767,6 +917,7 @@ function render(){
   if(page)app.innerHTML=page+sheet();
   else{const main={tonight:tonightMain,friends:friendsMain,orbits:orbitsMain}[U.tab]();
     app.innerHTML=header()+`<main class="scroll" id="main">${main}</main>`+nav()+sheet();}
+  if(U.viewer){const ov=app.querySelector(".overlay");if(ov)ov.insertAdjacentHTML("beforebegin",viewerHtml());else app.insertAdjacentHTML("beforeend",viewerHtml());}
   keep.forEach(k=>app.appendChild(k));
   if(keepId){const el=document.getElementById(keepId);if(el){el.value=keepVal;el.focus();}}
   const n=app.querySelector(".scroll,.detail");if(n&&keepScroll)n.scrollTop=y;keepScroll=false;
@@ -785,17 +936,46 @@ function fail(e){console.warn(e);toast("Something went wrong. Check your connect
 /* ---------- actions ---------- */
 async function act(a){
   const [k,...r]=a.split(":");const val=r.join(":");
-  if(!["delvenue","leaveorbit","signout","follow"].includes(k))U.confirm=null;
+  if(!["delvenue","leaveorbit","signout","follow","unfriend","delstory"].includes(k))U.confirm=null;
   try{
   switch(k){
     case "tab": U.tab=val;U.venue=null;U.orbit=null;U.chat=null;U.sheet=null;U.q="";track("tab_"+val);render();break;
-    case "venue": if(!venueById(val))break;U.venue=val;U.sheet=null;track("open_venue");render();app.querySelector(".detail")?.scrollTo(0,0);break;
+    case "venue": if(!venueById(val))break;U.venue=val;U.sheet=null;U.viewer=null;track("open_venue");render();app.querySelector(".detail")?.scrollTo(0,0);break;
     case "orbit": U.orbit=val;U.sheet=null;render();break;
-    case "back": if(U.chat)U.chat=null;else if(U.venue)U.venue=null;else U.orbit=null;render();break;
+    case "back": if(U.viewer){U.viewer=null;render();break;}if(U.chat)U.chat=null;else if(U.venue)U.venue=null;else U.orbit=null;render();break;
+    case "addstory":
+      if(!needProfile("Pick a name so friends know whose story it is.",()=>act(a)))break;
+      document.getElementById("story-file").click();break;
+    case "pickavatar": document.getElementById("avatar-file").click();break;
+    case "viewstories":{const {by,order}=storyGroups();const seq=val===uid?(by[uid]||[]):order.flatMap(id=>by[id]);if(!seq.length)break;
+      const start=Math.max(0,seq.findIndex(x=>x.user===val&&!seenStories.has(x.id)),seq.findIndex(x=>x.user===val));
+      U.viewer={ids:seq.map(x=>x.id),i:start};markSeen(seq[start].id);track("story_view");render();break;}
+    case "viewstory":{const [sid,vid]=val.split(":");const seq=vid?D.stories.filter(x=>x.venueId===vid).sort((a,b)=>b.at-a.at):D.stories.filter(x=>x.id===sid);
+      U.viewer={ids:seq.map(x=>x.id),i:Math.max(0,seq.findIndex(x=>x.id===sid))};U.sheet=null;markSeen(sid);track("story_view");render();break;}
+    case "storynext":{const v=U.viewer;if(!v)break;if(v.i<v.ids.length-1){v.i++;markSeen(v.ids[v.i]);render();}else{U.viewer=null;render();}break;}
+    case "storyprev":{const v=U.viewer;if(v&&v.i>0){v.i--;render();}break;}
+    case "closeviewer": U.viewer=null;render();break;
+    case "reportstory": U.sheet={type:"report",id:val};render();break;
+    case "delstory":{
+      if(U.confirm!=="delst:"+val){U.confirm="delst:"+val;keepScroll=true;render();break;}U.confirm=null;
+      const st=D.stories.find(x=>x.id===val);
+      ok(await sb.from("stories").delete().eq("id",val));
+      if(st)await sb.storage.from("stories").remove([st.path]);
+      track("story_delete");if(U.viewer){U.viewer.ids=U.viewer.ids.filter(x=>x!==val);if(!U.viewer.ids.length)U.viewer=null;else U.viewer.i=Math.min(U.viewer.i,U.viewer.ids.length-1);}
+      await reload();toast("Photo deleted");break;}
+    case "enablepush":
+      if(!pushSupported()){toast("This browser can't get notifications.");break;}
+      try{await enablePush();}catch(e){console.warn(e);toast("Couldn't turn on notifications. Try again.");}
+      break;
+    case "testpush":{const r=await sb.functions.invoke("push",{body:{test:true}});toast(r.error?"Test failed. Try turning notifications off and on.":"Test sent. Check your notifications.");track("push_test");break;}
+    case "hidepush": U.pushHidden=true;try{localStorage.setItem("nl_hidepush","1");}catch(e){}keepScroll=true;render();break;
+    case "unfriend":
+      if(U.confirm!=="unf:"+val){U.confirm="unf:"+val;keepScroll=true;render();break;}
+      U.confirm=null;ok(await sb.from("follows").delete().eq("follower",uid).eq("followee",val));track("unfriend");U.sheet=null;await reload();toast(`Removed ${nameOf(D.users[val])}`);break;
     case "chat": U.chat=val;U.sheet=null;track("open_chat");render();markMsgsRead(val);break;
     case "signout":{
       if(U.confirm!=="signout"){U.confirm="signout";keepScroll=true;render();break;}U.confirm=null;
-      await sb.auth.signOut();const res=await sb.auth.signInAnonymously();if(res.error)throw res.error;
+      await dropPush();await sb.auth.signOut();const res=await sb.auth.signInAnonymously();if(res.error)throw res.error;
       await switchUser(res.data.session);U.sheet=null;toast("Signed out");break;}
     case "sheet": U.sheet={type:val};keepScroll=true;render();if(val==="notifs")markRead();break;
     case "close": U.sheet=null;U.pending=null;keepScroll=true;render();break;
@@ -880,8 +1060,21 @@ async function submit(id){
       D.users[uid]={id:uid,name,username,plan:null};
       const lr=await sb.auth.updateUser({email:loginEmail(username),password:pass});hasLogin=!lr.error;
       if(lr.error)console.warn(lr.error);
-      track("signup");U.sheet=null;const then=U.pending;U.pending=null;await reload();toast(`Welcome, ${name.split(" ")[0]}`);
+      track("signup");syncPush();U.sheet=null;const then=U.pending;U.pending=null;await reload();toast(`Welcome, ${name.split(" ")[0]}`);
       if(then)then();
+    }else if(id==="f-story"){
+      const vid=g("st-venue");if(!vid){toast("Pick where you are");return;}
+      const v=venueById(vid),s0=U.sheet,cap=g("st-cap");s0.busy=true;s0.venueId=vid;s0.cap=cap;render();
+      const path=`${uid}/${crypto.randomUUID()}.jpg`;
+      const up=await sb.storage.from("stories").upload(path,s0.blob,{contentType:"image/jpeg",upsert:false});
+      if(up.error){s0.busy=false;render();fail(up.error);return;}
+      const ins=await sb.from("stories").insert({user_id:uid,venue_id:vid,venue_name:v.name,path,caption:cap});
+      if(ins.error){await sb.storage.from("stories").remove([path]);s0.busy=false;render();fail(ins.error);return;}
+      URL.revokeObjectURL(s0.preview);track("story_post");U.sheet=null;await reload();toast(`Posted. Friends can see you're at ${v.name}.`);
+    }else if(id==="f-report"){
+      const reason=(document.querySelector('input[name="rr"]:checked')||{}).value||"Something else";
+      const r=await sb.from("story_reports").insert({story_id:U.sheet.id,reporter:uid,reason});
+      track("story_report");U.sheet=null;render();toast(r.error&&r.error.code!=="23505"?"Couldn't send. Try again.":"Thanks. We'll take a look.");
     }else if(id==="f-signin"){
       const username=g("si-user").toLowerCase().replace(/^@/,""),pass=document.getElementById("si-pass").value;
       U.sheet.busy=true;U.sheet.err=null;render();
@@ -936,7 +1129,7 @@ async function switchUser(session){
   uid=session.user.id;hasLogin=!!session.user.email;
   const a=await sb.from("admins").select("user_id").eq("user_id",uid);admin=!a.error&&a.data.length>0;
   D.notifs=[];D.messages=[];U.chat=null;U.orbit=null;U.venue=null;
-  await reload();
+  await reload();syncPush();
 }
 function markRead(){if(D.notifs.some(n=>!n.read)){sb.from("notifications").update({read:true}).eq("to_user",uid).eq("read",false).then(()=>{},()=>{});}}
 
@@ -951,6 +1144,23 @@ app.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.m
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&U.sheet){U.sheet=null;U.pending=null;keepScroll=true;render();}});
 app.addEventListener("input",e=>{if(e.target.id==="q"){U.q=e.target.value;renderMain();}});
 app.addEventListener("submit",e=>{e.preventDefault();submit(e.target.id);});
+document.body.insertAdjacentHTML("beforeend",`<input type="file" id="story-file" accept="image/*" hidden><input type="file" id="avatar-file" accept="image/*" hidden>`);
+document.getElementById("story-file").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const blob=await toJpeg(f,1440,false);U.sheet={type:"poststory",blob,preview:URL.createObjectURL(blob)};U.viewer=null;keepScroll=true;render();}catch(err){toast(err.message||"Couldn't use that photo");}
+});
+document.getElementById("avatar-file").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f||!me())return;
+  try{
+    toast("Uploading photo…");const blob=await toJpeg(f,512,true);const path=`${uid}/avatar-${Date.now()}.jpg`;
+    const up=await sb.storage.from("avatars").upload(path,blob,{contentType:"image/jpeg",upsert:true});if(up.error)throw up.error;
+    const url=sb.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+    const old=me().avatar;ok(await sb.from("profiles").update({avatar_url:url}).eq("id",uid));
+    if(old&&old.includes("/avatars/"))sb.storage.from("avatars").remove([old.split("/avatars/")[1]]).then(()=>{},()=>{});
+    track("avatar_set");await reload();toast("Profile photo updated");
+  }catch(err){fail(err);}
+});
+document.addEventListener("keydown",e=>{if(!U.viewer)return;if(e.key==="ArrowRight")act("storynext");else if(e.key==="ArrowLeft")act("storyprev");else if(e.key==="Escape"){U.viewer=null;render();}});
 app.addEventListener("click",e=>{const t=e.target.closest("[data-track]");if(t)track(t.dataset.track);});
 setInterval(()=>{const c=document.getElementById("clock");if(c)c.textContent=fmtTime(Date.now());},30e3);
 
@@ -975,7 +1185,7 @@ async function reload(){
       if(U.chat)markMsgsRead(U.chat);
     }
     D.venues=v.data.filter(x=>x.active!==false);
-    const users={};p.data.forEach(u=>users[u.id]={id:u.id,name:u.name,username:u.username,plan:null});
+    const users={};p.data.forEach(u=>users[u.id]={id:u.id,name:u.name,username:u.username,avatar:u.avatar_url||null,plan:null});
     pl.data.forEach(x=>{if(users[x.user_id])users[x.user_id].plan={venueId:x.venue_id,time:x.time_label,at:ts(x.set_at),notified:x.notified};});
     D.users=users;
     D.ratings=r.data.map(x=>({venueId:x.venue_id,uid:x.user_id,stars:x.stars}));
@@ -987,7 +1197,15 @@ async function reload(){
     const before=new Set(D.notifs.map(x=>x.id));
     D.notifs=n.data.map(x=>({id:x.id,from:x.from_user,fromName:x.from_name,kind:x.kind,venueId:x.venue_id,venueName:x.venue_name,time:x.time_label,via:x.via,read:x.read,at:ts(x.created_at)}));
     if(U.ready)D.notifs.filter(x=>!before.has(x.id)&&!x.read&&Date.now()-x.at<120e3).slice(0,1).forEach(banner);
+    const sr=await q("stories",x=>x.order("created_at",{ascending:false}).limit(300));
+    if(!sr.error){
+      const rows=sr.data.filter(x=>new Date(x.expires_at).getTime()>Date.now());
+      const get=rows.length?await storyUrls(rows.map(x=>x.path)):()=>null;
+      D.stories=rows.map(x=>({id:x.id,user:x.user_id,venueId:x.venue_id,venueName:x.venue_name,path:x.path,caption:x.caption,at:ts(x.created_at),url:get(x.path)}));
+    }
     if(admin){
+      const rp=await q("story_reports",x=>x.order("created_at",{ascending:false}).limit(100));
+      if(!rp.error)D.reports=rp.data.map(r=>{const st=D.stories.find(x=>x.id===r.story_id);return {storyId:r.story_id,reason:r.reason,at:ts(r.created_at),owner:st&&st.user,venue:st&&st.venueName};});
       const [s,fb]=await Promise.all([q("usage_summary"),q("feedback",x=>x.order("created_at",{ascending:false}).limit(200))]);
       if(!s.error)D.summary=s.data;if(!fb.error)D.feedback=fb.data.map(x=>({text:x.text,name:x.name,at:ts(x.created_at)}));
     }
@@ -1008,8 +1226,11 @@ if(!SUPABASE_URL||!SUPABASE_ANON_KEY){
       if(!session){const res=await sb.auth.signInAnonymously();if(res.error)throw res.error;session=res.data.session;}
       uid=session.user.id;hasLogin=!!session.user.email;
       const a=await sb.from("admins").select("user_id").eq("user_id",uid);admin=!a.error&&a.data.length>0;
+      try{U.pushHidden=localStorage.getItem("nl_hidepush")==="1";}catch(e){}
+      if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(e=>console.warn(e));
       await reload();
-      track("visit");
+      track(isStandalone()?"visit_homescreen":"visit");
+      syncPush();
       backfillCoords();
       sb.channel("nitelife").on("postgres_changes",{event:"*",schema:"public"},reloadSoon).subscribe();
       setInterval(()=>{if(!document.hidden)reload().catch(()=>{});},30e3);
@@ -1036,13 +1257,15 @@ function banner(n){
 }
 function handleLink(){
   const p=new URLSearchParams(location.search);
-  const u=p.get("u"),j=p.get("join");
+  const u=p.get("u"),j=p.get("join"),ch=p.get("chat"),ve=p.get("venue");
+  if(ch&&D.users[ch])U.chat=ch;
+  if(ve&&venueById(ve))U.venue=ve;
   if(u){const t=Object.values(D.users).find(x=>x.username===u.toLowerCase());if(t){U.sheet={type:"person",id:t.id};}}
   if(j){U.tab="orbits";const o=findOrbit(j);
     if(o&&o.members.includes(uid))U.orbit=o.id;
     else if(me())U.sheet={type:"joinorbit",code:j.toUpperCase()};
     else{U.pending=()=>{U.sheet={type:"joinorbit",code:j.toUpperCase()};render();};U.sheet={type:"signup",reason:"Pick a name to join your friends' orbit."};}}
-  if(u||j)history.replaceState(null,"",location.pathname);
+  if(u||j||ch||ve)history.replaceState(null,"",location.pathname);
 }
 
 </script>
