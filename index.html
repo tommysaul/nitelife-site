@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
 .stars{color:#4a4370;font-size:var(--s);letter-spacing:1px}.stars i{font-style:normal}.stars i.on{color:var(--amber)}
 .rate{display:flex;gap:6px}.rate button{font-size:30px;line-height:1;color:#3a3459;padding:2px}.rate button.on{color:var(--amber);text-shadow:0 0 10px rgba(246,180,67,.5)}
 .plan .what b{font-weight:600}
@@ -118,6 +118,32 @@ nav.nav button.on{color:#fff}
 .stdot{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.25);flex:none}.stdot.on{box-shadow:0 0 0 2px #0b0918,0 0 0 4px #9b5cff}
 .stsep{width:1px;height:22px;background:var(--line);flex:none}
 
+/* ---- phones: app exactly fills the screen, content clear of the notch / Dynamic Island and home bar ---- */
+@media (max-width:500px),(pointer:coarse) and (max-height:520px),(pointer:coarse) and (max-width:1100px){
+  html:root{padding:0!important;height:100%;overflow:hidden;background:#07060f}
+  html body .aside{display:none!important}
+  body .phone{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+}
+@media (pointer:coarse) and (min-width:600px){
+  body .phone{padding-left:max(env(safe-area-inset-left,0px),calc((100% - 520px)/2))!important;padding-right:max(env(safe-area-inset-right,0px),calc((100% - 520px)/2))!important;
+    background:radial-gradient(60% 50% at 30% 20%,rgba(47,139,255,.10),transparent 70%),#07060f}
+  body .phone>.overlay{left:calc((100% - 520px)/2);right:calc((100% - 520px)/2)}
+  html body{height:100%;overflow:hidden;overscroll-behavior:none;display:block!important;padding:0!important;margin:0;background:#07060f!important}
+  body .phone{position:fixed!important;top:0;left:0;right:0;bottom:0;width:auto!important;height:auto!important;margin:0;
+    padding-top:env(safe-area-inset-top,0px);border:0!important;border-radius:0!important;box-shadow:none!important}
+  body .viewer{padding-top:env(safe-area-inset-top,0px)}
+  body .banner{top:calc(10px + env(safe-area-inset-top,0px))}
+}
+
+/* text boxes at 16px so iPhone never zooms the page when you tap them */
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}}
+.search{min-width:0;max-width:100%;box-sizing:border-box}.search input{min-width:0;width:100%;flex:1}
+.vh{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0}
+label.avedit{display:inline-block;cursor:pointer}
+.avph{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;border:1.5px dashed #5a4f8f;background:rgba(155,92,255,.08);color:#b9a8ff}
+.avph svg.i{width:26px;height:26px}
+.card.avnudge{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+label.btn{display:inline-flex}
 /* ---- motion ---- */
 .overlay{animation:none}.sheet{animation:none}
 .overlay.in,.overlay.swap{animation:fade .22s ease-out}
@@ -777,8 +803,10 @@ function tonightMain(){
   const list=D.venues.filter(v=>!q||(v.name+" "+(v.area||"")+" "+v.kind).toLowerCase().includes(q))
     .sort((a,b)=>goingCount(b.id)-goingCount(a.id)||(a.order||0)-(b.order||0)||a.name.localeCompare(b.name));
   const ci=pendingCheckin();
+  let hideAv=false;try{hideAv=localStorage.getItem("nl_hideav")==="1";}catch(e){}
+  const avNudge=me()&&!me().avatar&&!hideAv&&!ci?`<div class="card avnudge"><label for="avatar-file" class="avedit" style="flex:none">${av(me(),46)}<span class="cam">${I("plus")}</span></label><div style="flex:1;min-width:0"><div style="font-weight:600">Add a profile photo</div><div class="note" style="font-size:12.5px">So friends recognize you on plans and stories.</div><label for="avatar-file" class="btn pri" style="height:32px;margin-top:8px;cursor:pointer">Choose photo</label></div><button class="iconbtn" data-a="hideav" aria-label="Dismiss" style="align-self:flex-start">${I("x")}</button></div>`:"";
   return `${ci?`<div class="card checkin"><div class="row" style="gap:12px;align-items:flex-start">${I("star")}<div style="flex:1"><div style="font-weight:600">How was ${esc(ci.venueName||"your night")} ${nightLabel(ci.night)}?</div><div class="note" style="font-size:12.5px;margin-top:2px">Takes 10 seconds. Helps us find the best spots.</div>
-    <div class="row" style="margin-top:10px"><button class="btn pri" style="height:34px" data-a="checkin">Tell us</button><button class="btn sec" style="height:34px" data-a="skipcheckin:${ci.night}">Skip</button></div></div></div></div>`:""}${storiesRow()}${planStrip()}${pushCard("home")}
+    <div class="row" style="margin-top:10px"><button class="btn pri" style="height:34px" data-a="checkin">Tell us</button><button class="btn sec" style="height:34px" data-a="skipcheckin:${ci.night}">Skip</button></div></div></div></div>`:""}${avNudge}${storiesRow()}${planStrip()}${pushCard("home")}
   <div class="sec-h"><h2>Where's everyone going?</h2>${isAdmin()?`<button class="link" data-a="sheet:venueform">${I("plus")} Add venue</button>`:""}</div>
   <p class="note" style="margin:-4px 0 10px">Tap <b>I'm going</b> on a spot. Only your friends and orbits see who's going. Everyone else just sees the count.</p>
   <div class="vlist">${list.map(venueRow).join("")||`<div class="empty">${q?"No venues match.":isAdmin()?"No venues yet. Tap Add venue to start the list.":"Venues are coming soon."}</div>`}</div>`;
@@ -1019,7 +1047,7 @@ function sheet(){
   const s=U.sheet;if(!s)return "";
   let h="";
   if(s.type==="signup"){
-    h=`<div style="display:flex;justify-content:center;margin:4px 0 10px">${logo().replace('class="logo"','class="logo" style="width:60px;height:60px"')}</div>
+    h=`<div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 10px"><label class="avedit supick" for="avatar-file" aria-label="Add a profile photo">${pendingAvatar?`<img class="av" id="su-av" src="${pendingAvatar.url}" alt="" style="width:72px;height:72px">`:`<span class="avph" id="su-av">${I("plus")}</span>`}</label><label for="avatar-file" class="link" style="font-size:13px;cursor:pointer" id="su-av-l">${pendingAvatar?"Change photo":"Add a profile photo (optional)"}</label></div>
     <h2 style="text-align:center">Pick a name</h2>
     <p class="sub" style="text-align:center">${s.reason||"So your friends can find you and see your plans."} No email needed.</p>
     <form id="f-signup">
@@ -1099,7 +1127,7 @@ function sheet(){
     ${D.notifs.slice().sort((a,b)=>b.at-a.at).slice(0,50).map(n=>`<div class="notif" role="button" tabindex="0" data-a="${n.kind==="follow"?"person:"+n.from:n.eventId?"event:"+n.eventId:"venue:"+n.venueId}">${av(D.users[n.from]||n.fromName,36)}<div class="m">${n.eventId?evNotifText(n,true):n.kind==="follow"?(isFriend(n.from)?`You and <b>${esc(n.fromName)}</b> are friends`:`<b>${esc(n.fromName)}</b> sent you a friend request`):`<b>${esc(n.fromName)}</b> is going to <b>${esc(n.venueName)}</b>${n.time&&n.time!=="Now"?` around ${esc(n.time)}`:" now"}${n.via?` <span class="s">· ${esc(n.via)}</span>`:""}`}<div class="s">${ago(n.at)}</div></div></div>`).join("")||`<div class="empty">Nothing yet.</div>`}`;
   }else if(s.type==="profile"){
     const u=me();
-    h=`<div class="row" style="gap:14px;margin-bottom:14px"><button class="avedit" data-a="pickavatar" aria-label="Change profile photo">${av(u,60,true)}<span class="cam">${I("plus")}</span></button><div><h2>${esc(u.name)}</h2><div class="note" style="font-size:13px">@${esc(u.username)}${u.year?" · "+esc(u.year):""} · ${friendIds().length} friend${friendIds().length===1?"":"s"}</div></div></div>
+    h=`<div class="row" style="gap:14px;margin-bottom:14px"><label class="avedit" for="avatar-file" aria-label="Change profile photo">${av(u,60,true)}<span class="cam">${I("plus")}</span></label><div><h2>${esc(u.name)}</h2><div class="note" style="font-size:13px">@${esc(u.username)}${u.year?" · "+esc(u.year):""} · ${friendIds().length} friend${friendIds().length===1?"":"s"}</div><label class="link" for="avatar-file" style="display:inline-block;margin-top:6px;font-size:13.5px;cursor:pointer">${u.avatar?"Change profile photo":"Add a profile photo"}</label></div></div>
     <button class="btn pri" style="width:100%" data-a="invite">${I("share")}Invite friends</button>
     <form id="f-name" style="margin-top:14px"><label class="field">Your name<input id="p-name" required maxlength="30" value="${esc(u.name)}"></label><button class="btn sec" type="submit">Save name</button></form>
     <div class="card" style="margin-top:14px">
@@ -1441,6 +1469,7 @@ async function act(a){
     case "checkin": U.sheet={type:"checkin",...(pendingCheckin()||{})};render();break;
     case "skipcheckin":{try{localStorage.setItem("nl_skipci_"+val,"1");}catch(e){}track("checkin_skip");keepScroll=true;render();break;}
     case "csv": exportCsv(val);break;
+    case "hideav":{try{localStorage.setItem("nl_hideav","1");}catch(e){}keepScroll=true;render();break;}
     case "stsize": if(U.sheet&&U.sheet.txt){U.sheet.txt.size=val;render();}break;
     case "stcolor": if(U.sheet&&U.sheet.txt){U.sheet.txt.color=val;render();}break;
     case "stbg": if(U.sheet&&U.sheet.txt){U.sheet.txt.bg=!U.sheet.txt.bg;render();}break;
@@ -1529,6 +1558,7 @@ async function submit(id){
       const lr=await sb.auth.updateUser({email:loginEmail(username),password:pass});hasLogin=!lr.error;
       if(lr.error)console.warn(lr.error);
       track("signup");syncPush();U.sheet=null;const then=U.pending;U.pending=null;await reload();toast(`Welcome, ${name.split(" ")[0]}`);
+      if(pendingAvatar){const pa=pendingAvatar;pendingAvatar=null;uploadAvatar(null,pa.blob).finally(()=>URL.revokeObjectURL(pa.url));}
       if(then)then();
     }else if(id==="f-story"){
       const vid=g("st-venue");if(!vid){toast("Pick where you are");return;}
@@ -1664,22 +1694,29 @@ app.addEventListener("pointerdown",e=>{
   ov.addEventListener("pointermove",mv);ov.addEventListener("pointerup",up);ov.addEventListener("pointercancel",up);
 });
 app.addEventListener("submit",e=>{e.preventDefault();submit(e.target.id);});
-document.body.insertAdjacentHTML("beforeend",`<input type="file" id="story-file" accept="image/*" hidden><input type="file" id="avatar-file" accept="image/*" hidden>`);
+document.body.insertAdjacentHTML("beforeend",`<input type="file" id="story-file" accept="image/*" class="vh" tabindex="-1" aria-hidden="true"><input type="file" id="avatar-file" accept="image/*" class="vh" tabindex="-1" aria-hidden="true">`);
 document.getElementById("story-file").addEventListener("change",async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   try{const blob=await toJpeg(f,1440,false);U.sheet={type:"poststory",blob,preview:URL.createObjectURL(blob),txt:{t:"",x:.5,y:.42,size:"m",color:"#ffffff",bg:false}};U.viewer=null;keepScroll=true;render();}catch(err){toast(err.message||"Couldn't use that photo");}
 });
+let pendingAvatar=null;
 document.getElementById("avatar-file").addEventListener("change",async e=>{
-  const f=e.target.files[0];e.target.value="";if(!f||!me())return;
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(!me()){try{const blob=await toJpeg(f,512,true);if(pendingAvatar)URL.revokeObjectURL(pendingAvatar.url);pendingAvatar={blob,url:URL.createObjectURL(blob)};
+      const el=document.getElementById("su-av");if(el)el.outerHTML=`<img class="av" id="su-av" src="${pendingAvatar.url}" alt="" style="width:72px;height:72px">`;const l=document.getElementById("su-av-l");if(l)l.textContent="Change photo";}
+    catch(err){toast(err.message||"Couldn't use that photo");}return;}
+  await uploadAvatar(f);
+});
+async function uploadAvatar(f,preBlob){
   try{
-    toast("Uploading photo…");const blob=await toJpeg(f,512,true);const path=`${uid}/avatar-${Date.now()}.jpg`;
+    toast("Uploading photo…");const blob=preBlob||await toJpeg(f,512,true);const path=`${uid}/avatar-${Date.now()}.jpg`;
     const up=await sb.storage.from("avatars").upload(path,blob,{contentType:"image/jpeg",upsert:true});if(up.error)throw up.error;
     const url=sb.storage.from("avatars").getPublicUrl(path).data.publicUrl;
     const old=me().avatar;ok(await sb.from("profiles").update({avatar_url:url}).eq("id",uid));
     if(old&&old.includes("/avatars/"))sb.storage.from("avatars").remove([old.split("/avatars/")[1]]).then(()=>{},()=>{});
     track("avatar_set");await reload();toast("Profile photo updated");
   }catch(err){fail(err);}
-});
+}
 document.addEventListener("keydown",e=>{if(!U.viewer)return;if(e.key==="ArrowRight")act("storynext");else if(e.key==="ArrowLeft")act("storyprev");else if(e.key==="Escape"){U.viewer=null;render();}});
 app.addEventListener("click",e=>{const t=e.target.closest("[data-track]");if(t)track(t.dataset.track);});
 
