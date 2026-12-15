@@ -38,6 +38,48 @@
 .vphotos{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}.vphotos button{flex:none;position:relative;padding:0;border:0;background:none}.vphotos img{width:78px;height:112px;object-fit:cover;border-radius:10px;display:block}.vphotos span{position:absolute;left:6px;bottom:5px;font-size:11px;color:#fff;text-shadow:0 1px 3px #000}
 .storyprev{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:14px;background:#000;margin-bottom:12px}
 .avedit{position:relative;padding:0;border:0;background:none;cursor:pointer}.avedit .cam{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#fff;border:2px solid var(--bg)}.avedit .cam svg{width:12px;height:12px}
+
+/* ---- motion ---- */
+.overlay{animation:none}.sheet{animation:none}
+.overlay.in,.overlay.swap{animation:fade .22s ease-out}
+.overlay.in .sheet{animation:sheetUp .34s cubic-bezier(.2,.9,.25,1)}
+.overlay.swap .sheet{animation:sheetSwap .26s cubic-bezier(.2,.9,.25,1)}
+.overlay.out{animation:fadeOut .2s ease-in forwards;pointer-events:none}
+.overlay.out .sheet{animation:sheetDown .2s ease-in forwards}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+@keyframes sheetSwap{from{transform:translateY(24px);opacity:.3}}
+@keyframes sheetDown{to{transform:translateY(100%)}}
+@keyframes fadeOut{to{opacity:0}}
+.detail.push{animation:pushIn .3s cubic-bezier(.2,.9,.25,1)}
+.scroll.pop,.detail.pop{animation:popIn .26s cubic-bezier(.2,.9,.25,1)}
+.scroll.fadein,.detail.fadein{animation:fadeUp .24s ease-out}
+@keyframes pushIn{from{transform:translateX(36%);opacity:0}}
+@keyframes popIn{from{transform:translateX(-14%);opacity:0}}
+@keyframes fadeUp{from{transform:translateY(8px);opacity:0}}
+button,.vrow,.prow,.opt,.tile{transition:transform .14s ease,opacity .14s ease,background-color .2s,border-color .2s}
+button:active:not(:disabled),.vrow:active,.opt:active{transform:scale(.96)}
+.nav button:active{transform:scale(.9)}
+.toast{animation:toastIn .3s cubic-bezier(.2,.9,.25,1)}
+@keyframes toastIn{from{transform:translateY(16px);opacity:0}}
+/* splash */
+.splash{position:absolute;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#1a1240 0%,#07060f 65%)}
+.splash-n{animation:nGrow .8s cubic-bezier(.2,.9,.25,1.25) both;filter:drop-shadow(0 0 0 rgba(139,92,246,0))}
+.splash-n .logo{animation:nGlow 1.6s ease-in-out .5s infinite alternate}
+@keyframes nGrow{0%{transform:scale(.35) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:none}}
+@keyframes nGlow{from{filter:drop-shadow(0 0 6px rgba(139,92,246,.35))}to{filter:drop-shadow(0 0 26px rgba(99,102,241,.85))}}
+.splash.leave{animation:splashOut .5s cubic-bezier(.5,0,.75,0) forwards;pointer-events:none}
+.splash.leave .splash-n{animation:nOut .5s cubic-bezier(.5,0,.75,0) forwards}
+@keyframes splashOut{60%{opacity:1}to{opacity:0}}
+@keyframes nOut{to{transform:scale(7);opacity:0}}
+/* gate */
+.gate{display:grid;place-items:center;padding:28px 24px;background:radial-gradient(circle at 50% 30%,rgba(124,58,237,.22),transparent 60%)}
+.gate-in{width:100%;max-width:340px;text-align:center}
+.gate-logo{display:flex;justify-content:center;margin-bottom:14px;animation:nGrow .7s cubic-bezier(.2,.9,.25,1.25) both}
+.gate-title{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:0 0 6px}
+.gate-sub{color:var(--muted);font-size:15px;margin:0 0 26px}
+.yearpick.yearbig{grid-template-columns:1fr 1fr;gap:10px}.yearpick.yearbig button{height:56px;font-size:15px;border-radius:14px}
+@media (prefers-reduced-motion:reduce){.splash{display:none}}
+
 .yearpick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
 .yearpick label{position:relative;display:block}.yearpick input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
 .yearpick span,.yearpick button{display:grid;place-items:center;height:38px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font-size:12.5px;font-weight:500;width:100%}
@@ -409,7 +451,7 @@ h3{margin:18px 0 10px;font-size:16px;font-weight:600}
   <p>See where your friends are going tonight, and tell them where you're headed.</p>
   <p class="hint"><b>Beta.</b> Open it on your phone, add your friends, and tap <b>I'm going</b> on a spot. Add NiteLife to your Home Screen to get an alert when friends pick a spot. Tap the chat bubble to tell us what you think.</p>
 </aside>
-<div class="phone" id="app"></div>
+<div class="phone" id="app"><div class="splash"><div class="splash-n"><img class="logo" src="logo-icon.webp" alt="NiteLife" style="width:96px;height:96px"></div></div></div>
 
 <script type="module">
 const svgI = {
@@ -923,25 +965,65 @@ function sheet(){
 /* ---------- render ---------- */
 const app=document.getElementById("app");
 let keepScroll=false,toastT;
+const T0=performance.now();let prevView=null,prevSheet=null,splashDone=false;
+function viewKey(){return U.chat?"chat:"+U.chat:U.venue?"venue:"+U.venue:U.orbit?"orbit:"+U.orbit:!me()?"gate":!me().year?"year":"tab:"+U.tab;}
+function sheetKey(){const s=U.sheet;return s?s.type+":"+(s.id||s.venue||""):null;}
+function gateHtml(){
+  return `<div class="detail gate"><div class="gate-in">
+    <div class="gate-logo">${logo().replace('class="logo"','class="logo" style="width:84px;height:84px"')}</div>
+    <h1 class="gate-title">NiteLife</h1>
+    <p class="gate-sub">See where your friends are going tonight.</p>
+    <button class="cta" style="width:100%" data-a="sheet:signup">Create account</button>
+    <button class="ghostbtn" style="width:100%;justify-content:center;margin-top:10px" data-a="sheet:signin">I have an account</button>
+    <p class="note" style="text-align:center;margin-top:16px;font-size:12px">Takes 20 seconds. No email needed.</p>
+  </div></div>`;
+}
+function yearHtml(){
+  return `<div class="detail gate"><div class="gate-in">
+    <div class="gate-logo">${av(me(),72,true)}</div>
+    <h1 class="gate-title" style="font-size:24px">One quick thing, ${esc((me().name||"").split(" ")[0])}</h1>
+    <p class="gate-sub">What year are you?</p>
+    <div class="yearpick yearbig">${YEARS.map(y=>`<button data-a="setyear:${y}">${y}</button>`).join("")}</div>
+  </div></div>`;
+}
 function render(){
   const top=app.querySelector(".scroll,.detail");const y=top?top.scrollTop:0;
   if(U.error){app.innerHTML=`<div class="detail" style="padding:40px 22px;text-align:center">${logo().replace('class="logo"','class="logo" style="width:64px;height:64px;margin:0 auto 14px"')}<h2>${esc(U.error.title)}</h2><p class="note" style="font-size:13.5px;margin-top:8px">${esc(U.error.body)}</p></div>`;return;}
-  if(!U.ready){app.innerHTML=`<div class="detail" style="display:grid;place-items:center">${logo().replace('class="logo"','class="logo" style="width:64px;height:64px"')}</div>`;return;}
-  const keep=[...app.querySelectorAll(".toast,.banner")];
+  if(!U.ready){if(!app.querySelector(".splash"))app.innerHTML=splashHtml();return;}
+  const splash=!splashDone?app.querySelector(".splash"):null;
+  const keep=[...app.querySelectorAll(".toast,.banner,.splash")];
   const ae=document.activeElement,keepId=ae&&ae.id&&app.contains(ae)&&ae.matches("input,textarea")?ae.id:null,keepVal=keepId?ae.value:null;
+  const oldOverlay=app.querySelector(".overlay");
+  const vk=viewKey(),sk=sheetKey();
   let page=null;
-  if(U.chat)page=chatDetail();
+  if(!me()&&U.sheet&&!["signup","signin"].includes(U.sheet.type))U.sheet=null;
+  if(!me()){U.chat=U.venue=U.orbit=null;page=gateHtml()+sheet();}
+  else if(!me().year&&!U.chat&&!U.venue&&!U.orbit)page=yearHtml()+sheet();
+  if(page){app.innerHTML=page;page="done";}
+  if(!page&&U.chat)page=chatDetail();
   if(!page&&U.venue)page=venueDetail();
   if(!page&&U.orbit)page=orbitDetail();
-  if(page)app.innerHTML=page+sheet();
-  else{const main={tonight:tonightMain,friends:friendsMain,orbits:orbitsMain}[U.tab]();
+  if(page&&page!=="done")app.innerHTML=page+sheet();
+  else if(!page){const main={tonight:tonightMain,friends:friendsMain,orbits:orbitsMain}[U.tab]();
     app.innerHTML=header()+`<main class="scroll" id="main">${main}</main>`+nav()+sheet();}
   if(U.viewer){const ov=app.querySelector(".overlay");if(ov)ov.insertAdjacentHTML("beforebegin",viewerHtml());else app.insertAdjacentHTML("beforeend",viewerHtml());}
   keep.forEach(k=>app.appendChild(k));
+  // transitions: only animate what actually changed
+  const scr=app.querySelector(".scroll,.detail");
+  if(prevView!==null&&vk!==prevView&&scr){
+    const wasTab=prevView.startsWith("tab:"),isTab=vk.startsWith("tab:");
+    scr.classList.add(wasTab&&!isTab?"push":!wasTab&&isTab?"pop":"fadein");
+  }
+  const ov=app.querySelector(".overlay");
+  if(ov&&sk!==prevSheet)ov.classList.add(prevSheet?"swap":"in");
+  if(!ov&&oldOverlay&&prevSheet){oldOverlay.classList.add("out");oldOverlay.removeAttribute("data-a");app.appendChild(oldOverlay);setTimeout(()=>oldOverlay.remove(),220);}
+  prevView=vk;prevSheet=sk;
   if(keepId){const el=document.getElementById(keepId);if(el){el.value=keepVal;el.focus();}}
   const n=app.querySelector(".scroll,.detail");if(n&&keepScroll)n.scrollTop=y;keepScroll=false;
   const cl=document.getElementById("chatlist");if(cl)cl.scrollTop=cl.scrollHeight;
+  if(!splashDone){splashDone=true;if(splash){app.appendChild(splash);const wait=Math.max(0,900-(performance.now()-T0));setTimeout(()=>{splash.classList.add("leave");setTimeout(()=>splash.remove(),520);},wait);}}
 }
+function splashHtml(){return `<div class="splash"><div class="splash-n">${logo().replace('class="logo"','class="logo" style="width:96px;height:96px"')}</div></div>`;}
 let rT=null;function soon(){if(rT)return;rT=requestAnimationFrame(()=>{rT=null;const a=document.activeElement;if(a&&a.matches&&a.matches("input,textarea,select")&&a.closest(".sheet"))return;keepScroll=true;render();});}
 function renderMain(){const m=document.getElementById("main");if(!m)return render();m.innerHTML={tonight:tonightMain,friends:friendsMain,orbits:orbitsMain}[U.tab]();}
 function toast(t){
