@@ -138,6 +138,7 @@ nav.nav button.on{color:#fff}
 /* text boxes at 16px so iPhone never zooms the page when you tap them */
 @media (pointer:coarse){input,select,textarea{font-size:16px!important}}
 .search{min-width:0;max-width:100%;box-sizing:border-box}.search input{min-width:0;width:100%;flex:1}
+.earlynote{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:10px 12px;border-radius:12px;background:rgba(155,92,255,.10);border:1px solid rgba(155,92,255,.3);font-size:12.5px;line-height:1.45;color:#cfc9ee}.earlynote b{color:#fff;font-weight:600}.earlynote svg.i{width:16px;height:16px;color:#f6b443;margin-top:1px}
 .vh{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0}
 label.avedit{display:inline-block;cursor:pointer}
 .avph{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;border:1.5px dashed #5a4f8f;background:rgba(155,92,255,.08);color:#b9a8ff}
@@ -1095,6 +1096,7 @@ function sheet(){
     h=`<div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 10px"><label class="avedit supick" for="avatar-file" aria-label="Add a profile photo">${pendingAvatar?`<img class="av" id="su-av" src="${pendingAvatar.url}" alt="" style="width:72px;height:72px">`:`<span class="avph" id="su-av">${I("plus")}</span>`}</label><label for="avatar-file" class="link" style="font-size:13px;cursor:pointer" id="su-av-l">${pendingAvatar?"Change photo":"Add a profile photo (optional)"}</label></div>
     <h2 style="text-align:center">Pick a name</h2>
     <p class="sub" style="text-align:center">${s.reason||"So your friends can find you and see your plans."} No email needed.</p>
+    <div class="earlynote">${I("star")}<div><b>You're early.</b> NiteLife launches at Vanderbilt the first weekend back in January. Claim your username and add your friends now so it's ready to go.</div></div>
     <form id="f-signup">
       <label class="field">Your name<input id="su-name" required maxlength="30" placeholder="First and last" autocomplete="name"></label>
       <label class="field">Username<input id="su-user" required maxlength="20" pattern="[a-zA-Z0-9_.]{3,20}" placeholder="3 to 20 letters or numbers" autocapitalize="none" autocomplete="username"></label>
