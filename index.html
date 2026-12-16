@@ -144,6 +144,22 @@ label.avedit{display:inline-block;cursor:pointer}
 .avph svg.i{width:26px;height:26px}
 .card.avnudge{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
 label.btn{display:inline-flex}
+/* just the N on the opening screen */
+.nmark{display:block;width:150px;height:auto;max-width:46vw}
+.splash-n .nmark{animation:nGlow 1.6s ease-in-out .5s infinite alternate}
+.gate-logo .nmark{filter:drop-shadow(0 0 18px rgba(99,102,241,.55))}
+/* I'm in / Tag along */
+.joinbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.jb{height:30px;padding:0 12px;border-radius:10px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.jb svg.i{width:14px;height:14px}
+.jb.pri{background:var(--grad);color:#fff;border:0}
+.jb.sec{background:var(--surface2);border:1px solid var(--line);color:var(--text)}
+.banner .joinbtns{margin-top:6px}.banner .jb{height:28px}
+.withpick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.wp{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 5px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:500}
+.wp.on{background:var(--grad);border-color:transparent;color:#fff}
+.plans .prow .jb{margin-left:auto}
+
 /* ---- motion ---- */
 .overlay{animation:none}.sheet{animation:none}
 .overlay.in,.overlay.swap{animation:fade .22s ease-out}
@@ -205,6 +221,7 @@ button:active:not(:disabled),.vrow:active,.opt:active{transform:scale(.96)}
 <link rel="preconnect" href="https://ohssrwapglsmdaklwazi.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm">
+<link rel="preload" as="image" href="logo-n.webp">
 <link rel="preload" as="image" href="logo-icon.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Outfit:wght@300;400;500;600;700&family=Yellowtail&display=swap">
@@ -556,7 +573,7 @@ h3{margin:18px 0 10px;font-size:16px;font-weight:600}
   <p>See where your friends are going tonight, and tell them where you're headed.</p>
   <p class="hint"><b>Beta.</b> Open it on your phone, add your friends, and tap <b>I'm going</b> on a spot. Add NiteLife to your Home Screen to get an alert when friends pick a spot. Tap the chat bubble to tell us what you think.</p>
 </aside>
-<div class="phone" id="app"><div class="splash"><div class="splash-n"><img class="logo" src="logo-icon.webp" alt="NiteLife" style="width:96px;height:96px"></div></div></div>
+<div class="phone" id="app"><div class="splash"><div class="splash-n"><img class="nmark" src="logo-n.webp" alt="NiteLife"></div></div></div>
 
 <script type="module">
 const svgI = {
@@ -616,7 +633,7 @@ const KINDS=["Bar","Club","Frat party","Live music","Karaoke","Rooftop","Other"]
 const NEON=["#ff3b6b","#9b5cff","#2f8bff","#ff4f8b","#36e39b","#f6b443","#3fb4ff"];
 const HOUR=3600e3, TONIGHT=12*HOUR;
 const LABELS={visit:"Visits",signup:"Sign-ups",tab_tonight:"Opened Tonight tab",tab_friends:"Opened Friends tab",tab_orbits:"Opened Orbits tab",open_venue:"Opened a venue",
-  plan_set:"Picked a spot (I'm going)",plan_notified:"Sent a plan to followers/orbits",plan_cleared:"Cleared a plan",plan_texted:"Texted their plan",follow:"Followed someone",unfollow:"Unfollowed someone",
+  plan_set:"Picked a spot (I'm going)",plan_imin:"Tapped I'm in",plan_tagalong:"Tagged along with someone",plan_notified:"Sent a plan to followers/orbits",plan_cleared:"Cleared a plan",plan_texted:"Texted their plan",follow:"Followed someone",unfollow:"Unfollowed someone",
   rate:"Rated a venue",invite:"Shared invite link",orbit_create:"Created an orbit",orbit_join:"Joined an orbit",orbit_link:"Linked two orbits",orbit_invite:"Shared an orbit code",orbit_add_member:"Added a friend to an orbit",feedback:"Sent feedback",event_post:"Posted an event",event_edit:"Edited an event",open_event:"Opened an event",rsvp_going:"RSVP: going",rsvp_maybe:"RSVP: maybe",rsvp_no:"RSVP: can't go",event_share:"Shared an event",event_calendar:"Added event to calendar",event_cancel:"Cancelled an event",tab_events:"Opened Events tab",checkin:"Answered how was last night",checkin_skip:"Skipped how was last night",csv_export:"Downloaded data (admin)",uber_tap:"Tapped Get an Uber",directions_tap:"Tapped Directions",friend_request:"Sent a friend request",friend_accept:"Accepted a friend request",unfriend:"Removed a friend",cancel_request:"Canceled a request",open_chat:"Opened a chat",message_sent:"Sent a message",signin:"Signed in on another device",set_passcode:"Set a passcode",push_on:"Turned on notifications",push_declined:"Declined notifications",push_test:"Sent a test notification",visit_homescreen:"Opened from Home Screen",story_post:"Posted a story photo",story_view:"Viewed a story",story_report:"Reported a photo",story_delete:"Deleted a story photo",avatar_set:"Set a profile photo",profile_public:"Switched profile to public",profile_private:"Switched profile to private"};
 
 /* ---------- state ---------- */
@@ -696,7 +713,7 @@ const nameOf=u=>u?u.name:"Someone";
 function av(x,sz=28,ring=false){
   const u=x&&typeof x==="object"?x:null;
   const n=String((u?u.name:x)||"?").trim()||"?";
-  if(u&&u.avatar)return `<span class="av${ring?" ring":""}" style="width:${sz}px;height:${sz}px;padding:0;overflow:hidden;background:#222"><img src="${esc(u.avatar)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block"></span>`;
+  if(u&&u.avatar)return `<span class="av${ring?" ring":""}" style="width:${sz}px;height:${sz}px;padding:0;overflow:hidden;background:#1b1733"><img src="${esc(u.avatar)}" alt="" decoding="sync" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block"></span>`;
   return `<span class="av${ring?" ring":""}" style="--h:${hash(n)%360};width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.42)}px">${esc(n[0].toUpperCase())}</span>`;
 }
 function stack(names,max=3){
@@ -781,10 +798,38 @@ function header(){
     <div class="searchrow"><label class="search">${I("search")}<input id="q" type="search" placeholder="${U.tab==="friends"?"Find friends by name or @username":"Search venues"}" value="${esc(U.q)}" autocomplete="off"></label></div>
   </header>`;
 }
+/* ---------- I'm in / Tag along ---------- */
+function planFrom(id){
+  const u=D.users[id],p=u&&u.plan;if(p&&venueById(p.venueId))return {venueId:p.venueId,time:p.time};
+  const n=D.notifs.filter(x=>x.from===id&&x.kind==="plan"&&x.via!=="tagalong"&&Date.now()-x.at<16*HOUR).sort((a,b)=>b.at-a.at)[0];
+  return n&&venueById(n.venueId)?{venueId:n.venueId,time:n.time||"Now"}:null;
+}
+const firstName=u=>(nameOf(u)||"").split(" ")[0]||"them";
+function joinBtns(fromId,compact){
+  if(!me()||fromId===uid||!D.users[fromId])return "";const p=planFrom(fromId);if(!p)return "";
+  const mine=planOf(me());
+  if(mine&&mine.venueId===p.venueId)return `<div class="joinbtns"><span class="pill gogo">${I("check")}${mine.with===fromId?"Tagging along":"You're going too"}</span>${mine.with!==fromId?`<button class="jb sec" data-a="tagalong:${fromId}">Tag along</button>`:""}</div>`;
+  return `<div class="joinbtns"><button class="jb pri" data-a="imin:${fromId}">${I("check")}I'm in</button><button class="jb sec" data-a="tagalong:${fromId}">${I("friends")}Tag along${compact?"":" with "+esc(firstName(D.users[fromId]))}</button></div>`;
+}
+function sharedOrbits(id){return myOrbits().filter(o=>o.members.includes(id)||(o.collabs||[]).some(l=>{const x=orbitById(l);return x&&x.members.includes(id);}));}
+async function joinPlan(fromId,mode){
+  const p=planFrom(fromId),from=D.users[fromId];if(!p||!from){toast("Their plan isn't available anymore.");return;}
+  const v=venueById(p.venueId),to=new Map();
+  if(mode==="in"){sharedOrbits(fromId).forEach(o=>{o.members.forEach(id=>{if(!to.has(id))to.set(id,o.name);});(o.collabs||[]).map(orbitById).filter(Boolean).forEach(l=>l.members.forEach(id=>{if(!to.has(id))to.set(id,`${o.name} + ${l.name}`);}));});
+    to.set(fromId,"joining you");}
+  else to.set(fromId,"tagalong");
+  to.delete(uid);
+  ok(await sb.from("plans").upsert({user_id:uid,venue_id:v.id,time_label:p.time,with_user:mode==="tag"?fromId:null,notified:to.size>0,set_at:new Date().toISOString()}));
+  if(to.size)ok(await sb.from("notifications").insert([...to].map(([id,via])=>({to_user:id,from_user:uid,from_name:me().name,kind:"plan",venue_id:v.id,venue_name:v.name,time_label:p.time,via}))));
+  track(mode==="tag"?"plan_tagalong":"plan_imin");U.sheet=null;await reload();
+  const others=to.size-1;
+  toast(mode==="tag"?`You're tagging along with ${firstName(from)} to ${v.name}. They'll know.`:`You're in for ${v.name}. ${firstName(from)}${others>0?` and ${others} in your orbit`:""} ${others>0?"were":"was"} told.`);
+}
 function planStrip(){
   const p=planOf(me());if(!p)return "";
   const v=venueById(p.venueId);
-  return `<div class="planstrip">${I("nav")}<div class="t"><b>You're going to ${esc(v.name)}${p.time!=="Now"?` · ${esc(p.time)}`:""}</b><br><span>${p.notified?"Your people were notified":"Your friends can see this"}</span></div>
+  const w=p.with&&D.users[p.with];
+  return `<div class="planstrip">${I("nav")}<div class="t"><b>${w?`Tagging along with ${esc(firstName(w))} to ${esc(v.name)}`:`You're going to ${esc(v.name)}`}${p.time!=="Now"?` · ${esc(p.time)}`:""}</b><br><span>${p.notified?"Your people were notified":"Your friends can see this"}</span></div>
     <button class="link" data-a="sharemyplan">Text it</button><button class="link" style="margin-left:8px" data-a="clearplan">Clear</button></div>`;
 }
 function venueRow(v){
@@ -979,7 +1024,7 @@ function venueDetail(){
       <div class="tagrow"><span class="pill ghost">${esc(v.kind)}</span>${r?`<span class="pill ghost">★ ${r.avg.toFixed(1)} · ${r.n} rating${r.n===1?"":"s"}</span>`:""}</div>
       <div class="card">
         <div style="font-weight:600;margin-bottom:8px">${total?`${total} going tonight`:"No one's going yet"}</div>
-        <div class="plans">${g.map(u=>`<div class="prow" role="button" tabindex="0" data-a="person:${u.id}">${av(u,34)}<div class="m"><div>${esc(u.name)}${u.id===uid?" (you)":""}</div><div class="s">${u.plan.time==="Now"?"There now":`Around ${esc(u.plan.time)}`}${isFriend(u.id)?" · friend":u.id===uid?"":u.isPublic?" · public profile":" · in your orbit"}</div></div></div>`).join("")}${others?`<p class="note" style="margin-top:6px">${g.length?"+ ":""}${others} ${others===1?"person":"people"} you're not friends with</p>`:""}${!total?`<p class="note">Be the first. Your friends will see it.</p>`:""}</div>
+        <div class="plans">${g.map(u=>`<div class="prow" role="button" tabindex="0" data-a="person:${u.id}">${av(u,34)}<div class="m"><div>${esc(u.name)}${u.id===uid?" (you)":""}</div><div class="s">${u.plan.time==="Now"?"There now":`Around ${esc(u.plan.time)}`}${u.plan.with&&D.users[u.plan.with]?` · with ${esc(firstName(D.users[u.plan.with]))}`:""}${isFriend(u.id)?" · friend":u.id===uid?"":u.isPublic?" · public profile":" · in your orbit"}</div></div>${u.id!==uid&&!(planOf(me())&&me().plan.with===u.id)?`<button class="jb sec" style="flex:none" data-a="tagalong:${u.id}">Tag along</button>`:u.id!==uid?`<span class="pill gogo" style="flex:none">${I("check")}With you</span>`:""}</div>`).join("")}${others?`<p class="note" style="margin-top:6px">${g.length?"+ ":""}${others} ${others===1?"person":"people"} you're not friends with</p>`:""}${!total?`<p class="note">Be the first. Your friends will see it.</p>`:""}</div>
       </div>
       ${venueInfo(v)}
       ${(()=>{const up=D.events.filter(e=>e.venueId===v.id&&!evPast(e)&&!e.cancelled).sort((a,b)=>a.at-b.at);return up.length?`<div class="card"><div style="font-weight:600;margin-bottom:8px">Events here</div><div class="evlist">${up.map(evCard).join("")}</div></div>`:"";})()}
@@ -1111,20 +1156,23 @@ function sheet(){
       ${hasLogin?"":`<button class="btn pri" style="width:100%;margin-top:6px" data-a="sheet:profile">Set my passcode</button>`}`;
   }else if(s.type==="go"){
     const v=venueById(s.venueId),mo=myOrbits();
+    const there=goingTo(v.id).filter(u=>u.id!==uid);
     h=`<h2>Going to ${esc(v.name)}</h2><p class="sub">Pick a time. Your friends will see it.</p>
     <div class="times">${slots().map(t=>`<button class="chip${s.time===t?" on":""}" data-a="picktime:${t}">${t}</button>`).join("")}</div>
+    ${there.length?`<div class="field" style="margin:4px 0 6px">Tag along with someone? <span class="note">(optional)</span></div>
+      <div class="withpick">${there.map(u=>`<button class="wp${s.with===u.id?" on":""}" data-a="pickwith:${u.id}">${av(u,26)}<span>${esc(firstName(u))}</span></button>`).join("")}</div>`:""}
     <button class="opt${s.notifyFollowers?" on":""}" data-a="togglenotify"><span class="box">${I("check")}</span><span class="m"><div>Notify my friends</div><div class="s">${friendIds().length} friend${friendIds().length===1?"":"s"}</div></span></button>
     ${mo.map(o=>`<button class="opt${s.orbits.includes(o.id)?" on":""}" data-a="pickorbit:${o.id}"><span class="box">${I("check")}</span><span class="m"><div>Notify ${esc(o.name)}</div><div class="s">${o.members.length} members${o.collabs&&o.collabs.length?" + linked orbits":""}</div></span></button>`).join("")}
     <button class="cta" style="width:100%;margin-top:6px" data-a="confirmgo" ${s.busy?"disabled":""}>${I("nav")}${s.busy?"Saving…":"I'm going"}</button>`;
   }else if(s.type==="person"){
     const u=D.users[s.id];if(!u)return "";const p=planOf(u),rel=relation(u.id);
     h=`<div class="row" style="gap:14px;margin-bottom:12px">${av(u,58,true)}<div><h2>${esc(u.name)}</h2><div class="note" style="font-size:13px">@${esc(u.username)}${u.year?` · ${esc(u.year)}`:""}${u.isPublic?` · <span style="color:var(--text)">Public</span>`:""}</div></div></div>
-    <div class="card" style="margin-bottom:12px">${p?`<div class="note">Tonight</div><div style="font-weight:600;font-size:16px;margin-top:2px">${esc(venueById(p.venueId).name)}${p.time!=="Now"?` · ${esc(p.time)}`:" · there now"}</div><div class="note">set ${ago(p.at)}</div>
-      <button class="btn sec" style="margin-top:10px" data-a="venue:${p.venueId}">See who's going</button>`:(rel==="friends"||u.id===uid?`<div class="note">No plan yet tonight.</div>`:`<div class="note">${rel==="incoming"?"Accept their request to see their plans and message them.":rel==="requested"?"Request sent. Once they accept, you'll see their plans and can message."  :"Add them as a friend to see their plans and message them."}</div>`)}</div>
+    <div class="card" style="margin-bottom:12px">${p?`<div class="note">Tonight</div><div style="font-weight:600;font-size:16px;margin-top:2px">${esc(venueById(p.venueId).name)}${p.time!=="Now"?` · ${esc(p.time)}`:" · there now"}${p.with&&D.users[p.with]?` · with ${esc(firstName(D.users[p.with]))}`:""}</div><div class="note">set ${ago(p.at)}</div>
+      ${u.id!==uid?joinBtns(u.id,false):""}<button class="btn sec" style="margin-top:10px" data-a="venue:${p.venueId}">See who's going</button>`:(rel==="friends"||u.id===uid?`<div class="note">No plan yet tonight.</div>`:`<div class="note">${rel==="incoming"?"Accept their request to see their plans and message them.":rel==="requested"?"Request sent. Once they accept, you'll see their plans and can message."  :"Add them as a friend to see their plans and message them."}</div>`)}</div>
     ${u.id===uid?"":`<div class="row" style="gap:8px">${rel==="friends"?`<button class="btn pri" style="flex:1" data-a="chat:${u.id}">${I("chat")}Message</button>`:""}<div style="flex:1">${friendBtn(u.id,true)}</div></div>${rel==="friends"?`<button class="link" style="display:block;margin:14px auto 0;color:#ff9fbf" data-a="unfriend:${u.id}">${U.confirm==="unf:"+u.id?"Tap again to remove "+esc(u.name.split(" ")[0])+" as a friend":"Remove friend"}</button>`:""}`}`;
   }else if(s.type==="notifs"){
     h=`<h2>Notifications</h2><p class="sub">Friend requests, and when friends or your orbits pick a spot.</p>
-    ${D.notifs.slice().sort((a,b)=>b.at-a.at).slice(0,50).map(n=>`<div class="notif" role="button" tabindex="0" data-a="${n.kind==="follow"?"person:"+n.from:n.eventId?"event:"+n.eventId:"venue:"+n.venueId}">${av(D.users[n.from]||n.fromName,36)}<div class="m">${n.eventId?evNotifText(n,true):n.kind==="follow"?(isFriend(n.from)?`You and <b>${esc(n.fromName)}</b> are friends`:`<b>${esc(n.fromName)}</b> sent you a friend request`):`<b>${esc(n.fromName)}</b> is going to <b>${esc(n.venueName)}</b>${n.time&&n.time!=="Now"?` around ${esc(n.time)}`:" now"}${n.via?` <span class="s">· ${esc(n.via)}</span>`:""}`}<div class="s">${ago(n.at)}</div></div></div>`).join("")||`<div class="empty">Nothing yet.</div>`}`;
+    ${D.notifs.slice().sort((a,b)=>b.at-a.at).slice(0,50).map(n=>`<div class="notif" role="button" tabindex="0" data-a="${n.kind==="follow"?"person:"+n.from:n.eventId?"event:"+n.eventId:"venue:"+n.venueId}">${av(D.users[n.from]||n.fromName,36)}<div class="m">${n.eventId?evNotifText(n,true):n.kind==="follow"?(isFriend(n.from)?`You and <b>${esc(n.fromName)}</b> are friends`:`<b>${esc(n.fromName)}</b> sent you a friend request`):(n.via==="tagalong"?`<b>${esc(n.fromName)}</b> is tagging along with you to <b>${esc(n.venueName)}</b>${n.time&&n.time!=="Now"?` around ${esc(n.time)}`:""}`:`<b>${esc(n.fromName)}</b> is going to <b>${esc(n.venueName)}</b>${n.time&&n.time!=="Now"?` around ${esc(n.time)}`:" now"}${n.via?` <span class="s">· ${esc(n.via)}</span>`:""}`)}<div class="s">${ago(n.at)}</div>${n.kind==="plan"&&n.via!=="tagalong"&&Date.now()-n.at<16*HOUR?joinBtns(n.from,true):""}</div></div>`).join("")||`<div class="empty">Nothing yet.</div>`}`;
   }else if(s.type==="profile"){
     const u=me();
     h=`<div class="row" style="gap:14px;margin-bottom:14px"><label class="avedit" for="avatar-file" aria-label="Change profile photo">${av(u,60,true)}<span class="cam">${I("plus")}</span></label><div><h2>${esc(u.name)}</h2><div class="note" style="font-size:13px">@${esc(u.username)}${u.year?" · "+esc(u.year):""} · ${friendIds().length} friend${friendIds().length===1?"":"s"}</div><label class="link" for="avatar-file" style="display:inline-block;margin-top:6px;font-size:13.5px;cursor:pointer">${u.avatar?"Change profile photo":"Add a profile photo"}</label></div></div>
@@ -1254,7 +1302,7 @@ function _oldViewKey(){return U.chat?"chat:"+U.chat:U.venue?"venue:"+U.venue:U.o
 function sheetKey(){const s=U.sheet;return s?s.type+":"+(s.id||s.venue||""):null;}
 function gateHtml(){
   return `<div class="detail gate"><div class="gate-in">
-    <div class="gate-logo">${logo().replace('class="logo"','class="logo" style="width:84px;height:84px"')}</div>
+    <div class="gate-logo"><img class="nmark" src="logo-n.webp" alt="" style="width:118px"></div>
     <h1 class="gate-title">NiteLife</h1>
     <p class="gate-sub">See where your friends are going tonight.</p>
     <button class="cta" style="width:100%" data-a="sheet:signup">Create account</button>
@@ -1270,7 +1318,14 @@ function yearHtml(){
     <div class="yearpick yearbig">${YEARS.map(y=>`<button data-a="setyear:${y}">${y}</button>`).join("")}</div>
   </div></div>`;
 }
-function render(){
+const KEEP_SEL=".toast,.banner,.splash";
+function grabImgs(){const pool={};app.querySelectorAll("img").forEach(i=>{if(i.closest(KEEP_SEL))return;const k=i.getAttribute("src");if(k&&i.complete&&i.naturalWidth)(pool[k]=pool[k]||[]).push(i);});return pool;}
+function reuseImgs(pool){
+  app.querySelectorAll("img").forEach(n=>{if(n.closest(KEEP_SEL))return;const k=n.getAttribute("src"),list=pool[k];if(!list||!list.length)return;const o=list.shift();if(o===n||o.isConnected)return;
+    [...o.attributes].forEach(a=>o.removeAttribute(a.name));[...n.attributes].forEach(a=>o.setAttribute(a.name,a.value));n.replaceWith(o);});
+}
+function render(){const pool=grabImgs();_render();reuseImgs(pool);}
+function _render(){
   const top=app.querySelector(".scroll,.detail");const y=top?top.scrollTop:0;
   if(U.error){app.innerHTML=`<div class="detail" style="padding:40px 22px;text-align:center">${logo().replace('class="logo"','class="logo" style="width:64px;height:64px;margin:0 auto 14px"')}<h2>${esc(U.error.title)}</h2><p class="note" style="font-size:13.5px;margin-top:8px">${esc(U.error.body)}</p></div>`;return;}
   if(!U.ready){if(!app.querySelector(".splash"))app.innerHTML=splashHtml();return;}
@@ -1312,7 +1367,7 @@ function render(){
   const cl=document.getElementById("chatlist");if(cl)cl.scrollTop=cl.scrollHeight;
   if(!splashDone){splashDone=true;if(splash){app.appendChild(splash);const wait=Math.max(0,900-(performance.now()-T0));setTimeout(()=>{splash.classList.add("leave");setTimeout(()=>splash.remove(),520);},wait);}}
 }
-function splashHtml(){return `<div class="splash"><div class="splash-n">${logo().replace('class="logo"','class="logo" style="width:96px;height:96px"')}</div></div>`;}
+function splashHtml(){return `<div class="splash"><div class="splash-n"><img class="nmark" src="logo-n.webp" alt="NiteLife"></div></div>`;}
 const nightOf=t=>new Date(t-6*HOUR).toLocaleDateString("en-CA",{timeZone:TZ});
 function nightLabel(n){if(n===nightOf(Date.now()-24*HOUR))return "last night";const [y,m,d]=n.split("-").map(Number);return "on "+new Date(y,m-1,d).toLocaleDateString([],{weekday:"long"})+" night";}
 function pendingCheckin(){
@@ -1389,7 +1444,7 @@ function exportCsv(kind){
   downloadFile(`${name}-${today}.csv`,toCsv(rows),"text/csv");track("csv_export");toast("Downloaded "+name+".csv");
 }
 let rT=null,animUntil=0;function soon(){if(rT)return;if(Date.now()<animUntil){rT=setTimeout(()=>{rT=null;soon();},animUntil-Date.now()+20);return;}rT=requestAnimationFrame(()=>{rT=null;const a=document.activeElement;if(a&&a.matches&&a.matches("input,textarea,select")&&a.closest(".sheet"))return;keepScroll=true;render();});}
-function renderMain(){const m=document.getElementById("main");if(!m)return render();m.innerHTML={tonight:tonightMain,events:eventsMain,friends:friendsMain,orbits:orbitsMain}[U.tab]();}
+function renderMain(){const m=document.getElementById("main");if(!m)return render();const pool=grabImgs();m.innerHTML={tonight:tonightMain,events:eventsMain,friends:friendsMain,orbits:orbitsMain}[U.tab]();reuseImgs(pool);}
 function toast(t){
   app.querySelector(".toast")?.remove();clearTimeout(toastT);
   const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.innerHTML=I("check")+`<span>${esc(t)}</span>`;app.appendChild(d);
@@ -1480,6 +1535,9 @@ async function act(a){
       if(!needProfile("Pick a name so your friends can see where you're going.",()=>act(a)))break;
       U.sheet={type:"go",venueId:val,time:"Now",notifyFollowers:true,orbits:myOrbits().map(o=>o.id)};keepScroll=true;render();break;
     case "picktime": U.sheet.time=val;keepScroll=true;render();break;
+    case "pickwith": U.sheet.with=U.sheet.with===val?null:val;keepScroll=true;render();break;
+    case "imin": app.querySelector(".banner")?.remove();await joinPlan(val,"in");break;
+    case "tagalong": app.querySelector(".banner")?.remove();await joinPlan(val,"tag");break;
     case "togglenotify": U.sheet.notifyFollowers=!U.sheet.notifyFollowers;keepScroll=true;render();break;
     case "pickorbit":{const s=U.sheet;s.orbits=s.orbits.includes(val)?s.orbits.filter(x=>x!==val):[...s.orbits,val];keepScroll=true;render();break;}
     case "confirmgo":{
@@ -1492,9 +1550,10 @@ async function act(a){
           (o.collabs||[]).map(orbitById).filter(Boolean).forEach(l=>l.members.forEach(id=>{if(!to.has(id))to.set(id,`${o.name} + ${l.name}`);}));
         });
         to.delete(uid);
-        ok(await sb.from("plans").upsert({user_id:uid,venue_id:v.id,time_label:s.time,notified:to.size>0,set_at:new Date().toISOString()}));
+        if(s.with&&s.with!==uid)to.set(s.with,"tagalong");
+        ok(await sb.from("plans").upsert({user_id:uid,venue_id:v.id,time_label:s.time,with_user:s.with||null,notified:to.size>0,set_at:new Date().toISOString()}));
         if(to.size)ok(await sb.from("notifications").insert([...to].map(([id,via])=>({to_user:id,from_user:uid,from_name:me().name,kind:"plan",venue_id:v.id,venue_name:v.name,time_label:s.time,via}))));
-        track("plan_set");if(to.size)track("plan_notified");
+        track("plan_set");if(to.size)track("plan_notified");if(s.with)track("plan_tagalong");
         U.sheet=null;await reload();toast(to.size?`You're going. ${to.size} ${to.size===1?"person was":"people were"} notified.`:"You're going. Friends can see it.");
       }catch(e){s.busy=false;render();fail(e);}
       break;}
@@ -1760,7 +1819,7 @@ async function reload(){
     if(!lg.error)D.myLog=lg.data.map(x=>({venueId:x.venue_id,venueName:x.venue_name,at:ts(x.created_at)}));
     if(!vi.error)D.myVisits=vi.data.map(x=>({night:x.night}));
     const users={};p.data.forEach(u=>users[u.id]={id:u.id,name:u.name,username:u.username,avatar:u.avatar_url||null,year:u.class_year||null,isPublic:!!u.is_public,plan:null});
-    pl.data.forEach(x=>{if(users[x.user_id])users[x.user_id].plan={venueId:x.venue_id,time:x.time_label,at:ts(x.set_at),notified:x.notified};});
+    pl.data.forEach(x=>{if(users[x.user_id])users[x.user_id].plan={venueId:x.venue_id,time:x.time_label,at:ts(x.set_at),notified:x.notified,with:x.with_user||null};});
     D.users=users;
     D.ratings=r.data.map(x=>({venueId:x.venue_id,uid:x.user_id,stars:x.stars}));
     D.orbits=o.data.map(x=>({id:x.id,name:x.name,code:x.code,owner:x.owner,
@@ -1827,10 +1886,11 @@ function evNotifText(n,html){const b=x=>html?`<b>${esc(x)}</b>`:x;
 function banner(n){
   app.querySelector(".banner")?.remove();
   const d=document.createElement("div");d.className="banner";d.dataset.a=`venue:${n.venueId||""}`;d.setAttribute("role","alert");
-  d.innerHTML=`<span class="lg">${logo()}</span><span class="m"><b>NiteLife · now</b>${n.kind==="follow"?`${esc(n.fromName)} ${isFriend(n.from)?"accepted your friend request":"sent you a friend request"}`:`${esc(n.fromName)} is going to ${esc(n.venueName)}`}</span>`;
+  const jb=n.kind==="plan"&&n.via!=="tagalong"?joinBtns(n.from,true):"";
+  d.innerHTML=`<span class="lg">${logo()}</span><span class="m"><b>NiteLife · now</b>${n.kind==="follow"?`${esc(n.fromName)} ${isFriend(n.from)?"accepted your friend request":"sent you a friend request"}`:n.via==="tagalong"?`${esc(n.fromName)} is tagging along with you to ${esc(n.venueName)}`:`${esc(n.fromName)} is going to ${esc(n.venueName)}${n.time&&n.time!=="Now"?` · ${esc(n.time)}`:""}`}${jb}</span>`;
   if(n.kind==="follow")d.dataset.a=`person:${n.from}`;
   if(n.eventId){d.dataset.a=`event:${n.eventId}`;d.querySelector(".m").innerHTML=`<b>NiteLife · now</b>${esc(evNotifText(n,false))}`;}
-  app.appendChild(d);setTimeout(()=>d.remove(),5200);
+  app.appendChild(d);setTimeout(()=>d.remove(),d.querySelector(".joinbtns button")?9000:5200);
 }
 function handleLink(){
   const p=new URLSearchParams(location.search);
