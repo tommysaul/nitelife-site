@@ -249,6 +249,7 @@ button:active:not(:disabled),.vrow:active,.opt:active{transform:scale(.96)}
 .exrow .ck{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:transparent}.exrow .ck svg.i{width:13px;height:13px}
 .exrow.on{background:rgba(155,92,255,.1);border-color:rgba(155,92,255,.35)}.exrow.on .ck{background:var(--grad);border-color:transparent;color:#fff}
 .pchip{min-height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font-size:13.5px}.pchip.on{background:var(--grad);border-color:transparent;color:#fff}
+.fofme{font-size:13px;padding:0;color:var(--text);text-decoration:underline;text-underline-offset:2px}
 .wl-head{font-size:34px;letter-spacing:-.02em;line-height:1.1;padding-bottom:2px}
 .wl-list .prow{gap:10px;align-items:center;cursor:pointer}.wl-list .prow .s{font-size:12px;color:var(--muted)}
 .wl-of{font-size:13.5px;color:var(--muted);margin-top:6px}
@@ -1266,7 +1267,7 @@ function sheet(){
     ${D.notifs.filter(n=>!locked()||n.kind==="follow").sort((a,b)=>b.at-a.at).slice(0,50).map(n=>`<div class="notif" role="button" tabindex="0" data-a="${n.kind==="follow"||n.kind==="exit"?"person:"+n.from:n.eventId?"event:"+n.eventId:"venue:"+n.venueId}">${av(D.users[n.from]||n.fromName,36)}<div class="m">${n.eventId||n.kind==="exit"?evNotifText(n,true):n.kind==="follow"?(isFriend(n.from)?`You and <b>${esc(n.fromName)}</b> are friends`:`<b>${esc(n.fromName)}</b> sent you a friend request`):(n.via==="tagalong"?`<b>${esc(n.fromName)}</b> is tagging along with you to <b>${esc(n.venueName)}</b>${n.time&&n.time!=="Now"?` around ${esc(n.time)}`:""}`:`<b>${esc(n.fromName)}</b> is going to <b>${esc(n.venueName)}</b>${n.time&&n.time!=="Now"?` around ${esc(n.time)}`:" now"}${n.via?` <span class="s">· ${esc(n.via)}</span>`:""}`)}<div class="s">${ago(n.at)}</div>${n.kind==="plan"&&n.via!=="tagalong"&&Date.now()-n.at<16*HOUR?joinBtns(n.from,true):""}</div></div>`).join("")||`<div class="empty">Nothing yet.</div>`}`;
   }else if(s.type==="profile"){
     const u=me();
-    h=`<div class="row" style="gap:14px;margin-bottom:14px"><label class="avedit" for="avatar-file" aria-label="Change profile photo">${av(u,60,true)}<span class="cam">${I("plus")}</span></label><div><h2>${esc(u.name)}</h2>${fmBadge(u,true)}<div class="note" style="font-size:13px">@${esc(u.username)}${u.year?" · "+esc(u.year):""} · ${friendIds().length} friend${friendIds().length===1?"":"s"}</div><label class="link" for="avatar-file" style="display:inline-block;margin-top:6px;font-size:13.5px;cursor:pointer">${u.avatar?"Change profile photo":"Add a profile photo"}</label></div></div>
+    h=`<div class="row" style="gap:14px;margin-bottom:14px"><label class="avedit" for="avatar-file" aria-label="Change profile photo">${av(u,60,true)}<span class="cam">${I("plus")}</span></label><div><h2>${esc(u.name)}</h2>${fmBadge(u,true)}<div class="note" style="font-size:13px">@${esc(u.username)}${u.year?" · "+esc(u.year):""} · <button class="link fofme" data-a="fof:${uid}">${friendIds().length} friend${friendIds().length===1?"":"s"}</button></div><label class="link" for="avatar-file" style="display:inline-block;margin-top:6px;font-size:13.5px;cursor:pointer">${u.avatar?"Change profile photo":"Add a profile photo"}</label></div></div>
     ${onWaitlist()||isFM(u)?`<div style="margin-bottom:10px">${fmProgress()}${isFM(u)?`<div class="note" style="margin:10px 0 6px">Show "Founding Member" on your profile?</div><div class="segm" style="grid-template-columns:1fr 1fr"><button class="${u.hideBadge?"":"on"}" data-a="setbadge:1">Show</button><button class="${u.hideBadge?"on":""}" data-a="setbadge:0">Hide</button></div>`:""}</div>`:""}
     <button class="btn pri" style="width:100%" data-a="invite">${I("share")}Invite friends</button>
     <form id="f-name" style="margin-top:14px"><label class="field">Your name<input id="p-name" required maxlength="30" value="${esc(u.name)}"></label><button class="btn sec" type="submit">Save name</button></form>
@@ -1364,8 +1365,8 @@ function sheet(){
     </form>`;
   }else if(s.type==="fof"){
     const u=D.users[s.id];if(!u)return "";
-    h=`<button class="link" style="margin-bottom:8px;display:inline-flex;align-items:center;gap:4px" data-a="person:${u.id}">${I("back")}${esc(u.name)}</button>
-    <h2 style="margin-bottom:12px">${esc(firstName(u))}'s friends</h2>
+    h=`<button class="link" style="margin-bottom:8px;display:inline-flex;align-items:center;gap:4px" data-a="${u.id===uid?"sheet:profile":"person:"+u.id}">${I("back")}${u.id===uid?"Profile":esc(u.name)}</button>
+    <h2 style="margin-bottom:12px">${u.id===uid?"Your friends":esc(firstName(u))+"'s friends"}</h2>
     <label class="search" style="margin-bottom:10px">${I("search")}<input id="fof-q" type="search" placeholder="Search name or @username" value="${esc(s.q||"")}" autocomplete="off"></label>
     <div class="fof-list">${fofRows(u.id)}</div>`;
   }else if(s.type==="exit"){
@@ -1546,9 +1547,9 @@ async function loadFof(id){if(!sb||!id)return;const c=FOF[id];if(c&&(c.busy||Dat
   if(U.sheet&&(U.sheet.id===id)){if(U.sheet.type==="fof"){const el=app.querySelector(".fof-list");if(el){el.innerHTML=fofRows(id);return;}}keepScroll=true;soon();}}
 const mutualIds=id=>{const f=FOF[id];if(!f||!f.ids)return [];const mine=new Set(friendIds());return f.ids.filter(x=>x!==uid&&mine.has(x));};
 function fofButton(u){if(!(isFriend(u.id)||admin)||u.id===uid)return "";const f=FOF[u.id];if(!f||!f.ids){loadFof(u.id);return `<button class="btn sec fofbtn" style="width:100%;margin-bottom:10px" data-a="fof:${u.id}">${I("friends")}Friends</button>`;}
-  const n=f.ids.filter(x=>D.users[x]).length,m=mutualIds(u.id).length;
-  return `<button class="btn sec fofbtn" style="width:100%;margin-bottom:10px" data-a="fof:${u.id}">${I("friends")}${n} friend${n===1?"":"s"}${m?` · ${m} mutual`:""}</button>`;}
-function fofRows(id){const f=FOF[id];if(!f||!f.ids)return `<p class="note">Loading…</p>`;const q=(U.sheet&&U.sheet.q||"").trim().toLowerCase().replace(/^@/,"");
+  const n=f.ids.filter(x=>D.users[x]).length;
+  return `<button class="btn sec fofbtn" style="width:100%;margin-bottom:10px" data-a="fof:${u.id}">${I("friends")}${n} friend${n===1?"":"s"}</button>`;}
+function fofRows(id){const f=id===uid?{ids:friendIds()}:FOF[id];if(!f||!f.ids)return `<p class="note">Loading…</p>`;const q=(U.sheet&&U.sheet.q||"").trim().toLowerCase().replace(/^@/,"");
   const mut=new Set(mutualIds(id));const all=f.ids.filter(x=>D.users[x]&&x!==id&&x!==uid).map(x=>D.users[x]).filter(u=>!q||(u.name+" "+u.username).toLowerCase().includes(q));
   const a=all.filter(u=>mut.has(u.id)).sort((x,y)=>x.name.localeCompare(y.name)),b=all.filter(u=>!mut.has(u.id)).sort((x,y)=>x.name.localeCompare(y.name));
   const list=[...a,...b];return list.length?`<div class="plans">${list.map(u=>personRow(u)).join("")}</div>`:`<p class="note">${q?"No one matches.":"No friends yet."}</p>`;}
@@ -1731,7 +1732,7 @@ async function act(a){
     case "stbg": if(U.sheet&&U.sheet.txt){U.sheet.txt.bg=!U.sheet.txt.bg;render();}break;
     case "sheet": U.sheet={type:val};if(val==="stats")loadInsights();keepScroll=true;render();if(val==="notifs")markRead();break;
     case "wlfriends": U.sheet=null;U.tab="friends";U.tabTouched=true;keepScroll=false;render();setTimeout(()=>document.getElementById("q")?.focus(),350);break;
-    case "fof": if(!D.users[val])break;U.sheet={type:"fof",id:val,q:""};loadFof(val);track("open_mutuals");render();break;
+    case "fof": if(!D.users[val])break;U.sheet={type:"fof",id:val,q:""};if(val!==uid)loadFof(val);track("open_mutuals");render();break;
     case "exitdest": if(!U.sheet||U.sheet.type!=="exit"||!U.sheet.ex)break;U.sheet.ex.dest=val;keepScroll=true;render();break;
     case "exitorb": case "exitto":{if(!U.sheet||U.sheet.type!=="exit"||!U.sheet.ex)break;const ex=U.sheet.ex,arr=k==="exitorb"?ex.orbs:ex.to;const i=arr.indexOf(val);if(i>=0)arr.splice(i,1);else arr.push(val);keepScroll=true;render();break;}
     case "sendexit":{const s0=U.sheet;if(!s0||s0.type!=="exit"||!s0.ex||s0.busy)break;const ex=s0.ex,p=planOf(me()),v=p&&venueById(p.venueId);const rec=exitRecipients(ex);if(!v||!ex.dest||!rec.length)break;
