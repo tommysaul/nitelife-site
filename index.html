@@ -234,6 +234,8 @@ button:active:not(:disabled),.vrow:active,.opt:active{transform:scale(.96)}
 .wl-burst{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin-bottom:12px;background:radial-gradient(circle,rgba(246,180,67,.28),rgba(155,92,255,.12) 70%);box-shadow:0 0 30px rgba(155,92,255,.35);animation:nGrow .7s cubic-bezier(.2,.9,.25,1.25) both}
 .wl-burst svg.i{width:30px;height:30px;color:#f6b443}
 .wl-num{font-size:54px;font-weight:800;letter-spacing:-.03em;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;animation:fadeUp .5s .15s both;font-variant-numeric:tabular-nums}
+.wl-head{font-size:34px;letter-spacing:-.02em;line-height:1.1;padding-bottom:2px}
+.wl-list .prow{gap:10px;align-items:center;cursor:pointer}.wl-list .prow .s{font-size:12px;color:var(--muted)}
 .wl-of{font-size:13.5px;color:var(--muted);margin-top:6px}
 .wl-steps{display:flex;flex-direction:column;gap:10px;font-size:13.5px;line-height:1.4}.wl-steps>div{display:flex;gap:10px;align-items:flex-start}
 .wl-coming{margin-top:12px;padding:4px 2px}.wl-ch{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c9b8ff;margin-bottom:8px}
@@ -906,14 +908,13 @@ const WL_SHOW=25;
 function wlSeen(set){try{if(set){localStorage.setItem("nl_wl_seen","1");return true;}return localStorage.getItem("nl_wl_seen")==="1";}catch(e){return !!set;}}
 function maybeShowWl(){if(onWaitlist()&&me().year&&!U.sheet&&!U.chat&&!U.venue&&!U.event&&!U.orbit&&!wlSeen()){wlSeen(true);U.sheet={type:"wl"};return true;}return false;}
 const onWaitlist=()=>!!(locked()&&me());
-const wlPos=()=>D.wl&&D.wl.mine||null;
 const wlTotal=()=>D.wl?D.wl.total:0;
 const dayKey=t=>new Date(t).toLocaleDateString("en-CA",{timeZone:TZ});
-function wlCard(){const p=wlPos(),n=wlTotal();
-  return `<div class="wlcard"><div class="wl-ic">${I("star")}</div><div class="m"><div class="t">${p?`You're #${p.toLocaleString()} on the waitlist`:"You're on the waitlist"}</div><div class="s">${n>=WL_SHOW?n.toLocaleString()+" people on the list · ":""}NiteLife opens at Vanderbilt in January</div></div><button class="jb sec" data-a="invite">${I("share")}Share</button></div>`;}
+function wlCard(){const n=wlTotal();
+  return `<div class="wlcard"><div class="wl-ic">${I("star")}</div><div class="m"><div class="t">You're on the waitlist</div><div class="s">${n>=WL_SHOW?n.toLocaleString()+" people on the list · ":""}NiteLife opens at Vanderbilt in January</div></div><button class="jb sec" data-a="invite">${I("share")}Share</button></div>`;}
 function soonHtml(kind){const [ic,t,d]=SOON[kind]||SOON.tonight;
   return `<div class="soon"><div class="soon-ic">${I(ic)}</div><div class="soon-tag">Coming in January</div><h2>${t}</h2><p>${d}</p>
-    <p class="soon-sub">${onWaitlist()?`You're ${wlPos()?"#"+wlPos().toLocaleString()+" ":""}on the waitlist. `:""}NiteLife opens at Vanderbilt the first weekend back. For now, set up your profile and add your friends so everything's ready.</p>
+    <p class="soon-sub">${onWaitlist()?"You're on the waitlist. ":""}NiteLife opens at Vanderbilt the first weekend back. For now, set up your profile and add your friends so everything's ready.</p>
     <div class="soon-btns"><button class="btn pri" data-a="tab:friends">${I("friends")}Find friends</button><button class="btn sec" data-a="sheet:profile">Edit profile</button></div></div>`;}
 function soonPage(kind){return `<div class="detail"><div class="top" style="padding:14px 16px 0"><button class="iconbtn" data-a="back" aria-label="Back">${I("back")}</button></div>${soonHtml(kind)}</div>`;}
 const SOON_SHEETS={go:"tonight",poststory:"story",eventform:"events",neworbit:"orbits",joinorbit:"orbits",linkorbit:"orbits",addmembers:"orbits",checkin:"tonight",report:"story"};
@@ -1336,9 +1337,9 @@ function sheet(){
       <button class="cta" style="width:100%;margin-top:14px" type="submit">Done</button>
     </form>`;
   }else if(s.type==="wl"){
-    const p=wlPos(),n=wlTotal();
-    h=`<div class="wl-hero"><div class="wl-burst">${I("star")}</div><div class="soon-tag">You're on the list</div>
-      ${p?`<div class="wl-num">#${p.toLocaleString()}</div><div class="wl-of">on the NiteLife waitlist${n>=WL_SHOW?` · ${n.toLocaleString()} people and counting`:""}</div>`:`<div class="wl-of" style="margin-top:8px">You're on the NiteLife waitlist${n>=WL_SHOW?` with ${n.toLocaleString()} others`:""}</div>`}</div>
+    const n=wlTotal();
+    h=`<div class="wl-hero"><div class="wl-burst">${I("star")}</div><div class="soon-tag">Waitlist</div>
+      <div class="wl-num wl-head">You're on the list</div><div class="wl-of">${n>=WL_SHOW?`${n.toLocaleString()} people and counting`:"You got in early"}</div></div>
     <p class="sub" style="text-align:center"><b style="color:#fff">@${esc(me().username)}</b> is yours. NiteLife opens at Vanderbilt the first weekend back in January, and everyone on the list gets in that weekend.</p>
     <div class="card wl-steps"><div><b>1</b><span><b>Add your friends now.</b> The more friends you add, the better your first night.</span></div><div><b>2</b><span><b>Get your group on the list.</b> Send them the link so they can claim their usernames.</span></div></div>
     <div class="wl-coming"><div class="wl-ch">What opens in January</div>${[["home","Tonight","See where your friends are going and say “I'm in.”"],["cal","Events","Post pregames and darties, invite people, get RSVPs."],["orbit","Orbits","Make plans with your crew and link up with other groups."]].map(([ic,t,d])=>`<div class="wl-row">${I(ic)}<div><b>${t}</b><span>${d}</span></div></div>`).join("")}</div>
@@ -1477,6 +1478,10 @@ async function loadInsights(){
   keepScroll=true;soon();
 }
 function bars(pairs,fmt=n=>n){const mx=Math.max(1,...pairs.map(p=>p[1]));return `<div class="bars">${pairs.map(([k,n])=>`<div class="bar"><span>${esc(k)}</span><i><em style="width:${Math.round(n/mx*100)}%"></em></i><b>${fmt(n)}</b></div>`).join("")}</div>`;}
+function wlRows(){const L=(D.wl&&D.wl.list)||[],q=(U.wlq||"").trim().toLowerCase().replace(/^@/,"");
+  const rows=L.slice().sort((a,b)=>b.at-a.at).filter(x=>{if(!q)return true;const u=D.users[x.u]||{};return ((u.name||"")+" "+(u.username||"")).toLowerCase().includes(q);});
+  return rows.slice(0,300).map(x=>{const u=D.users[x.u]||{};return `<div class="prow" role="button" tabindex="0" data-a="person:${x.u}">${av(u,32)}<div class="m">${esc(u.name||"Someone")}<div class="s">@${esc(u.username||"")}${u.year?" · "+esc(u.year):""}${u.avatar?"":" · no photo"}</div></div><span class="note tab-num" style="font-size:12px;text-align:right">#${x.pos}<br>${ago(x.at)}</span></div>`;}).join("")
+   +(rows.length>300?`<p class="note">Showing the newest 300. Download the waitlist for everyone.</p>`:"")||`<p class="note">${q?"No one matches.":"No one yet."}</p>`;}
 function waitlistStats(){
   const L=(D.wl&&D.wl.list)||[],now=Date.now(),today=dayKey(now);
   const days=[];for(let i=13;i>=0;i--){const t=now-i*24*HOUR;days.push([dayKey(t),new Date(t).toLocaleDateString("en-US",{timeZone:TZ,month:"short",day:"numeric"})]);}
@@ -1484,7 +1489,6 @@ function waitlistStats(){
   const wk=L.filter(x=>x.at>now-7*24*HOUR).length,first=L.length?Math.min(...L.map(x=>x.at)):now,span=Math.max(1,Math.ceil((now-first)/(24*HOUR)));
   const yrs=[...YEARS,null].map(y=>[y||"Didn't say",L.filter(x=>((D.users[x.u]||{}).year||null)===y).length]).filter((x,i)=>i<YEARS.length||x[1]);
   const withPhoto=L.filter(x=>(D.users[x.u]||{}).avatar).length;
-  const recent=L.slice().sort((a,b)=>b.at-a.at).slice(0,8);
   return `<h3 style="margin-top:4px">${D.prelaunch?"Waitlist":"Sign-ups"}</h3>
     <div class="tiles"><div class="tile"><div class="k">${L.length.toLocaleString()}</div><div class="l">On the waitlist</div><div class="d">everyone but you</div></div>
       <div class="tile"><div class="k">${per[today]||0}</div><div class="l">Joined today</div><div class="d">Nashville time</div></div>
@@ -1492,7 +1496,9 @@ function waitlistStats(){
       <div class="tile"><div class="k">${L.length?Math.round(withPhoto/L.length*100)+"%":"–"}</div><div class="l">Added a photo</div><div class="d">${withPhoto} people</div></div></div>
     <h3>Joins per day (last 14 days)</h3><div class="card">${bars(days.map(([k,l])=>[l,per[k]||0]))}</div>
     <h3>Waitlist by class year</h3><div class="card">${bars(yrs)}</div>
-    <h3>Newest on the list</h3><div class="card" style="padding:6px 14px">${recent.map(x=>{const u=D.users[x.u]||{};return `<div class="prow"><div class="m">${esc(u.name||"Someone")} <span class="note">@${esc(u.username||"")}${u.year?" · "+esc(u.year):""}</span></div><span class="note tab-num" style="font-size:12.5px">#${x.pos} · ${ago(x.at)}</span></div>`;}).join("")||`<p class="note">No one yet.</p>`}</div>
+    <h3>Everyone on the list (${L.length.toLocaleString()})</h3>
+    <label class="search" style="margin-bottom:8px">${I("search")}<input id="wl-q" type="search" placeholder="Search name or @username" value="${esc(U.wlq||"")}" autocomplete="off"></label>
+    <div class="card wl-list" style="padding:6px 14px">${wlRows()}</div>
     <div class="dl"><button class="btn sec" data-a="csv:waitlist">${I("friends")}Download the waitlist</button></div>
     ${D.wl&&!D.wl.live?`<p class="note" style="margin-top:6px">Counting from the profiles list (the waitlist database function isn't set up yet).</p>`:""}`;
 }
@@ -1845,7 +1851,7 @@ app.addEventListener("click",e=>{
 });
 app.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[role=button][data-a]")){e.preventDefault();act(e.target.dataset.a);}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&U.sheet){U.sheet=null;U.pending=null;keepScroll=true;render();}});
-app.addEventListener("input",e=>{if(e.target.id==="q"){U.q=e.target.value;renderMain();}
+app.addEventListener("input",e=>{if(e.target.id==="wl-q"){U.wlq=e.target.value;const el=app.querySelector(".wl-list");if(el)el.innerHTML=wlRows();return;}if(e.target.id==="q"){U.q=e.target.value;renderMain();}
   if(e.target.id==="st-text"&&U.sheet&&U.sheet.txt){U.sheet.txt.t=e.target.value;const ov=document.getElementById("st-ov");if(ov){ov.textContent=e.target.value;ov.classList.toggle("empty",!e.target.value);clampOv();}}});
 app.addEventListener("change",e=>{if(e.target.id==="st-venue"&&U.sheet)U.sheet.venueId=e.target.value;});
 // keep story text fully on the photo
@@ -1897,7 +1903,7 @@ async function reload(){
   loading=(async()=>{
     const q=(t,f)=>f?f(sb.from(t).select("*")):sb.from(t).select("*");
     // Everything in one round trip. Admin-only tables simply return nothing for everyone else.
-    const [v,p,pl,r,o,om,ol,f,n,vc,ms,sr,ad,rp,su,fb,st,ev,ei,eo,er,lg,vi,wl]=await Promise.all([
+    const [v,p,pl,r,o,om,ol,f,n,vc,ms,sr,ad,rp,su,fb,st,ev,ei,eo,er,lg,vi,wl,wc]=await Promise.all([
       q("venues",x=>x.order("sort")),q("profiles"),q("plans"),q("ratings"),q("orbits"),q("orbit_members"),q("orbit_links"),
       q("follows",x=>x.or(`follower.eq.${uid},followee.eq.${uid}`)),
       q("notifications",x=>x.eq("to_user",uid).order("created_at",{ascending:false}).limit(50)),
@@ -1911,7 +1917,7 @@ async function reload(){
       q("app_settings"),q("events",x=>x.order("starts_at")),q("event_invites"),q("event_orbits"),q("event_rsvps"),
       q("plan_log",x=>x.eq("user_id",uid).order("created_at",{ascending:false}).limit(5)),
       q("visits",x=>x.eq("user_id",uid).order("night",{ascending:false}).limit(10)),
-      sb.rpc("waitlist")]);
+      sb.rpc("waitlist"),sb.rpc("waitlist_count")]);
     const err=[v,p,pl,r,o,om,ol,f,n].find(x=>x.error);if(err)throw err.error;
     admin=!ad.error&&ad.data.length>0;
     const cts={};if(!vc.error)(vc.data||[]).forEach(x=>cts[x.venue_id]=Number(x.going));D.counts=cts;
@@ -1935,7 +1941,8 @@ async function reload(){
     D.users=users;
     {let list;if(!wl.error&&Array.isArray(wl.data))list=wl.data.map(x=>({u:x.user_id,pos:Number(x.pos),at:ts(x.joined_at)}));
      else list=Object.values(users).filter(u=>!(admin&&u.id===uid)).sort((a,b)=>(a.joined-b.joined)||(a.id<b.id?-1:1)).map((u,i)=>({u:u.id,pos:i+1,at:u.joined}));
-     D.wl={list,total:list.length,mine:(list.find(x=>x.u===uid)||{}).pos||null,live:!wl.error};}
+     const cnt=!wc.error&&wc.data!=null?Number(wc.data):null;
+     D.wl={list:admin?list:[],total:admin?list.length:(cnt!=null?cnt:list.length),live:!wl.error};}
     D.ratings=r.data.map(x=>({venueId:x.venue_id,uid:x.user_id,stars:x.stars}));
     D.orbits=o.data.map(x=>({id:x.id,name:x.name,code:x.code,owner:x.owner,
       members:om.data.filter(m=>m.orbit_id===x.id).map(m=>m.user_id),
