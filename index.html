@@ -176,12 +176,15 @@ label.btn{display:inline-flex}
 .card.prectl{margin-bottom:14px;border-color:rgba(246,180,67,.35)}
 
 /* ---- motion ---- */
-.overlay{animation:none}.sheet{animation:none}
-.overlay.in,.overlay.swap{animation:fade .22s ease-out}
-.overlay.in .sheet{animation:sheetUp .34s cubic-bezier(.2,.9,.25,1)}
-.overlay.swap .sheet{animation:sheetSwap .26s cubic-bezier(.2,.9,.25,1)}
-.overlay.out{animation:fadeOut .2s ease-in forwards;pointer-events:none}
-.overlay.out .sheet{animation:sheetDown .2s ease-in forwards}
+#app .overlay{animation:none}#app .sheet{animation:none}
+#app .overlay.in,#app .overlay.swap{animation:fade .22s ease-out}
+#app .overlay.in .sheet{animation:sheetUp .34s cubic-bezier(.2,.9,.25,1)}
+#app .overlay.swap .sheet{animation:sheetSwap .26s cubic-bezier(.2,.9,.25,1)}
+#app .overlay.out{animation:fadeOut .2s ease-in forwards;pointer-events:none}
+#app .overlay.out .sheet{animation:sheetDown .2s ease-in forwards}
+/* screen refreshes that don't change the view must not replay entrance animations */
+#app.settle .soon,#app.settle .wlcard,#app.settle .gate-logo,#app.settle .gate-wm,#app.settle .gate-tag,#app.settle .scroll,#app.settle .detail{animation:none}
+#app.sstill .wl-burst,#app.sstill .wl-num{animation:none}
 @keyframes sheetUp{from{transform:translateY(100%)}}
 @keyframes sheetSwap{from{transform:translateY(24px);opacity:.3}}
 @keyframes sheetDown{to{transform:translateY(100%)}}
@@ -231,14 +234,15 @@ button:active:not(:disabled),.vrow:active,.opt:active{transform:scale(.96)}
 .wlcard .wl-ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(246,180,67,.14);flex:none}.wlcard .wl-ic svg.i{width:18px;height:18px;color:#f6b443}
 .wlcard .m{flex:1;min-width:0}.wlcard .t{font-weight:700;font-size:14.5px}.wlcard .s{font-size:12px;color:var(--muted);margin-top:2px}
 .wl-hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin:6px 0 12px}
-.wl-burst{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin-bottom:12px;background:radial-gradient(circle,rgba(246,180,67,.28),rgba(155,92,255,.12) 70%);box-shadow:0 0 30px rgba(155,92,255,.35);animation:nGrow .7s cubic-bezier(.2,.9,.25,1.25) both}
+.wl-burst{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin-bottom:12px;background:radial-gradient(circle,rgba(246,180,67,.28),rgba(155,92,255,.12) 70%);box-shadow:0 0 30px rgba(155,92,255,.35);animation:nGrow .45s cubic-bezier(.2,.9,.25,1.25) both}
 .wl-burst svg.i{width:30px;height:30px;color:#f6b443}
-.wl-num{font-size:54px;font-weight:800;letter-spacing:-.03em;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;animation:fadeUp .5s .15s both;font-variant-numeric:tabular-nums}
+.wl-num{font-size:54px;font-weight:800;letter-spacing:-.03em;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;animation:fadeUp .35s .08s both;font-variant-numeric:tabular-nums}
 .fmb{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 7px 1px 5px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.02em;color:#1a1200;background:linear-gradient(135deg,#ffd76a,#f6b443);vertical-align:2px}.fmb svg.i{width:11px;height:11px}
 .fmb.big{margin:4px 0 2px;font-size:11.5px;padding:2px 9px 2px 6px}.fmb.big svg.i{width:12px;height:12px}
 .fmbar{display:flex;align-items:center;gap:10px;margin-top:4px;padding:10px 12px;border-radius:12px;background:rgba(246,180,67,.08);border:1px solid rgba(246,180,67,.25);font-size:13px}
 .fmdots{display:flex;gap:5px}.fmdots i{width:12px;height:12px;border-radius:50%;background:var(--surface2);border:1px solid var(--line)}.fmdots i.on{background:linear-gradient(135deg,#ffd76a,#f6b443);border-color:transparent;box-shadow:0 0 8px rgba(246,180,67,.5)}
 .fmdone{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(246,180,67,.12);border:1px solid rgba(246,180,67,.35);font-size:13px}.fmdone svg.i{width:16px;height:16px;color:#f6b443;flex:none;margin-top:1px}
+.kickbox{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.kickbtn{color:#ff9fbf!important;border-color:rgba(255,95,150,.35)!important}
 .wl-head{font-size:34px;letter-spacing:-.02em;line-height:1.1;padding-bottom:2px}
 .wl-list .prow{gap:10px;align-items:center;cursor:pointer}.wl-list .prow .s{font-size:12px;color:var(--muted)}
 .wl-of{font-size:13.5px;color:var(--muted);margin-top:6px}
@@ -912,8 +916,8 @@ const SOON={
 const WL_SHOW=50,FM_GOAL=3;
 const refsOf=id=>Object.values(D.users).filter(u=>u.ref===id).length;
 const isFM=u=>!!u&&refsOf(u.id)>=FM_GOAL;
-const fmBadge=(u,big)=>isFM(u)?`<span class="fmb${big?" big":""}" title="Founding Member">${I("star")}${big?"Founding Member":"Founding"}</span>`:"";
-function fmProgress(){const n=Math.min(refsOf(uid),FM_GOAL);return isFM(me())?`<div class="fmdone">${I("star")}<div><b>You're a Founding Member.</b> Your badge shows on your profile for good.</div></div>`
+const fmBadge=(u,big)=>isFM(u)&&!u.hideBadge?`<span class="fmb${big?" big":""}" title="Founding Member">${I("star")}${big?"Founding Member":"Founding"}</span>`:"";
+function fmProgress(){const n=Math.min(refsOf(uid),FM_GOAL);return isFM(me())?`<div class="fmdone">${I("star")}<div><b>You're a Founding Member.</b> You get Founding Member perks.</div></div>`
   :`<div class="fmbar"><div class="fmdots">${[0,1,2].map(i=>`<i class="${i<n?"on":""}"></i>`).join("")}</div><span><b>${n} of ${FM_GOAL}</b> friends joined with your link</span></div>`;}
 function wlSeen(set){try{if(set){localStorage.setItem("nl_wl_seen","1");return true;}return localStorage.getItem("nl_wl_seen")==="1";}catch(e){return !!set;}}
 function maybeShowWl(){if(onWaitlist()&&me().year&&!U.sheet&&!U.chat&&!U.venue&&!U.event&&!U.orbit&&!wlSeen()){wlSeen(true);U.sheet={type:"wl"};return true;}return false;}
@@ -921,7 +925,7 @@ const onWaitlist=()=>!!(locked()&&me());
 const wlTotal=()=>D.wl?D.wl.total:0;
 const dayKey=t=>new Date(t).toLocaleDateString("en-CA",{timeZone:TZ});
 function wlCard(){const n=wlTotal();
-  return `<div class="wlcard"><div class="wl-ic">${I("star")}</div><div class="m"><div class="t">You're on the waitlist${isFM(me())?" · Founding Member":""}</div><div class="s">${isFM(me())?`${refsOf(uid)} friends joined with your link`:`${Math.min(refsOf(uid),FM_GOAL)} of ${FM_GOAL} friends joined · get ${FM_GOAL} for a Founding Member badge`}</div></div><button class="jb sec" data-a="invite">${I("share")}Share</button></div>`;}
+  return `<div class="wlcard"><div class="wl-ic">${I("star")}</div><div class="m"><div class="t">You're on the waitlist${isFM(me())?" · Founding Member":""}</div><div class="s">${isFM(me())?`${refsOf(uid)} friends joined with your link`:`${Math.min(refsOf(uid),FM_GOAL)} of ${FM_GOAL} friends joined · get ${FM_GOAL} for Founding Member perks`}</div></div><button class="jb sec" data-a="invite">${I("share")}Share</button></div>`;}
 function soonHtml(kind){const [ic,t,d]=SOON[kind]||SOON.tonight;
   return `<div class="soon"><div class="soon-ic">${I(ic)}</div><div class="soon-tag">Coming in January</div><h2>${t}</h2><p>${d}</p>
     <p class="soon-sub">${onWaitlist()?"You're on the waitlist. ":""}NiteLife opens at Vanderbilt the first weekend back. For now, set up your profile and add your friends so everything's ready.</p>
@@ -1246,14 +1250,14 @@ function sheet(){
     h=`<div class="row" style="gap:14px;margin-bottom:12px">${av(u,58,true)}<div><h2>${esc(u.name)}</h2>${fmBadge(u,true)}<div class="note" style="font-size:13px">@${esc(u.username)}${u.year?` · ${esc(u.year)}`:""}${u.isPublic?` · <span style="color:var(--text)">Public</span>`:""}</div></div></div>
     <div class="card" style="margin-bottom:12px">${p?`<div class="note">Tonight</div><div style="font-weight:600;font-size:16px;margin-top:2px">${esc(venueById(p.venueId).name)}${p.time!=="Now"?` · ${esc(p.time)}`:" · there now"}${p.with&&D.users[p.with]?` · with ${esc(firstName(D.users[p.with]))}`:""}</div><div class="note">set ${ago(p.at)}</div>
       ${u.id!==uid?joinBtns(u.id,false):""}<button class="btn sec" style="margin-top:10px" data-a="venue:${p.venueId}">See who's going</button>`:(locked()&&(rel==="friends"||u.id===uid)?"":rel==="friends"||u.id===uid?`<div class="note">No plan yet tonight.</div>`:`<div class="note">${rel==="incoming"?"Accept their request to see their plans and message them.":rel==="requested"?"Request sent. Once they accept, you'll see their plans and can message."  :"Add them as a friend to see their plans and message them."}</div>`)}</div>
-    ${u.id===uid?"":`<div class="row" style="gap:8px">${rel==="friends"?`<button class="btn pri" style="flex:1" data-a="chat:${u.id}">${I("chat")}Message</button>`:""}<div style="flex:1">${friendBtn(u.id,true)}</div></div>${rel==="friends"?`<button class="link" style="display:block;margin:14px auto 0;color:#ff9fbf" data-a="unfriend:${u.id}">${U.confirm==="unf:"+u.id?"Tap again to remove "+esc(u.name.split(" ")[0])+" as a friend":"Remove friend"}</button>`:""}`}`;
+    ${u.id===uid?"":`<div class="row" style="gap:8px">${rel==="friends"?`<button class="btn pri" style="flex:1" data-a="chat:${u.id}">${I("chat")}Message</button>`:""}<div style="flex:1">${friendBtn(u.id,true)}</div></div>${rel==="friends"?`<button class="link" style="display:block;margin:14px auto 0;color:#ff9fbf" data-a="unfriend:${u.id}">${U.confirm==="unf:"+u.id?"Tap again to remove "+esc(u.name.split(" ")[0])+" as a friend":"Remove friend"}</button>`:""}`}${admin&&u.id!==uid&&!u.isAdmin?`<div class="kickbox"><div class="note" style="margin-bottom:8px">Admin · joined ${ago(u.joined)}${u.ref&&D.users[u.ref]?` · invited by @${esc(D.users[u.ref].username)}`:""}</div><button class="btn sec kickbtn" style="width:100%" data-a="kick:${u.id}">${U.confirm==="kick:"+u.id?`Tap again to remove @${esc(u.username)} for good`:"Remove from NiteLife"}</button>${U.confirm==="kick:"+u.id?`<div class="note" style="margin-top:6px">Deletes their account, friends, plans, messages and stories. This can't be undone.</div>`:""}</div>`:""}`;
   }else if(s.type==="notifs"){
     h=`<h2>Notifications</h2><p class="sub">Friend requests, and when friends or your orbits pick a spot.</p>
     ${D.notifs.filter(n=>!locked()||n.kind==="follow").sort((a,b)=>b.at-a.at).slice(0,50).map(n=>`<div class="notif" role="button" tabindex="0" data-a="${n.kind==="follow"?"person:"+n.from:n.eventId?"event:"+n.eventId:"venue:"+n.venueId}">${av(D.users[n.from]||n.fromName,36)}<div class="m">${n.eventId?evNotifText(n,true):n.kind==="follow"?(isFriend(n.from)?`You and <b>${esc(n.fromName)}</b> are friends`:`<b>${esc(n.fromName)}</b> sent you a friend request`):(n.via==="tagalong"?`<b>${esc(n.fromName)}</b> is tagging along with you to <b>${esc(n.venueName)}</b>${n.time&&n.time!=="Now"?` around ${esc(n.time)}`:""}`:`<b>${esc(n.fromName)}</b> is going to <b>${esc(n.venueName)}</b>${n.time&&n.time!=="Now"?` around ${esc(n.time)}`:" now"}${n.via?` <span class="s">· ${esc(n.via)}</span>`:""}`)}<div class="s">${ago(n.at)}</div>${n.kind==="plan"&&n.via!=="tagalong"&&Date.now()-n.at<16*HOUR?joinBtns(n.from,true):""}</div></div>`).join("")||`<div class="empty">Nothing yet.</div>`}`;
   }else if(s.type==="profile"){
     const u=me();
     h=`<div class="row" style="gap:14px;margin-bottom:14px"><label class="avedit" for="avatar-file" aria-label="Change profile photo">${av(u,60,true)}<span class="cam">${I("plus")}</span></label><div><h2>${esc(u.name)}</h2>${fmBadge(u,true)}<div class="note" style="font-size:13px">@${esc(u.username)}${u.year?" · "+esc(u.year):""} · ${friendIds().length} friend${friendIds().length===1?"":"s"}</div><label class="link" for="avatar-file" style="display:inline-block;margin-top:6px;font-size:13.5px;cursor:pointer">${u.avatar?"Change profile photo":"Add a profile photo"}</label></div></div>
-    ${onWaitlist()||isFM(u)?`<div style="margin-bottom:10px">${fmProgress()}</div>`:""}
+    ${onWaitlist()||isFM(u)?`<div style="margin-bottom:10px">${fmProgress()}${isFM(u)?`<div class="note" style="margin:10px 0 6px">Show "Founding Member" on your profile?</div><div class="segm" style="grid-template-columns:1fr 1fr"><button class="${u.hideBadge?"":"on"}" data-a="setbadge:1">Show</button><button class="${u.hideBadge?"on":""}" data-a="setbadge:0">Hide</button></div>`:""}</div>`:""}
     <button class="btn pri" style="width:100%" data-a="invite">${I("share")}Invite friends</button>
     <form id="f-name" style="margin-top:14px"><label class="field">Your name<input id="p-name" required maxlength="30" value="${esc(u.name)}"></label><button class="btn sec" type="submit">Save name</button></form>
     <div class="card" style="margin-top:14px">
@@ -1352,7 +1356,7 @@ function sheet(){
     h=`<div class="wl-hero"><div class="wl-burst">${I("star")}</div><div class="soon-tag">Waitlist</div>
       <div class="wl-num wl-head">You're on the list</div><div class="wl-of">${n>=WL_SHOW?`${n.toLocaleString()} people and counting`:"You got in early"}</div></div>
     <p class="sub" style="text-align:center"><b style="color:#fff">@${esc(me().username)}</b> is yours. NiteLife opens at Vanderbilt the first weekend back in January, and everyone on the list gets in that weekend.</p>
-    <div class="card wl-steps"><div><b>1</b><span><b>Add your friends now.</b> The more friends you add, the better your first night.</span></div><div><b>2</b><span><b>Get your group on the list.</b> NiteLife is only as good as who's on it. If ${FM_GOAL} friends join with your link before launch, you become a <b>Founding Member</b>, with a badge on your profile for good.</span></div>${fmProgress()}</div>
+    <div class="card wl-steps"><div><b>1</b><span><b>Add your friends now.</b> The more friends you add, the better your first night.</span></div><div><b>2</b><span><b>Get your group on the list.</b> NiteLife is only as good as who's on it. If ${FM_GOAL} friends join with your link before launch, you become a <b>Founding Member</b> and get Founding Member perks.</span></div>${fmProgress()}</div>
     <div class="wl-coming"><div class="wl-ch">What opens in January</div>${[["home","Tonight","See where your friends are going and say “I'm in.”"],["cal","Events","Post pregames and darties, invite people, get RSVPs."],["orbit","Orbits","Make plans with your crew and link up with other groups."]].map(([ic,t,d])=>`<div class="wl-row">${I(ic)}<div><b>${t}</b><span>${d}</span></div></div>`).join("")}</div>
     <button class="cta" style="width:100%;margin-top:14px" data-a="wlfriends">${I("friends")}Find friends</button>
     <button class="ghostbtn" style="width:100%;justify-content:center;margin-top:10px" data-a="invite">${I("share")}Share the link</button>`;
@@ -1451,8 +1455,10 @@ function _render(){
     scr.classList.add(cls);animUntil=Date.now()+420;
   }
   const ov=app.querySelector(".overlay");
-  if(ov&&sk!==prevSheet){ov.classList.add(prevSheet?"swap":"in");animUntil=Math.max(animUntil,Date.now()+360);}
+  if(ov&&sk!==prevSheet){ov.classList.add(prevSheet?"swap":"in");animUntil=Math.max(animUntil,Date.now()+480);}
   if(!ov&&oldOverlay&&prevSheet){oldOverlay.classList.add("out");oldOverlay.removeAttribute("data-a");app.appendChild(oldOverlay);setTimeout(()=>oldOverlay.remove(),220);}
+  app.classList.toggle("settle",prevView===vk&&!app.querySelector(".scroll.push,.scroll.pop,.scroll.slidel,.scroll.slider,.scroll.fadein,.detail.push,.detail.pop,.detail.fadein"));
+  app.classList.toggle("sstill",prevSheet===sk);
   prevView=vk;prevSheet=sk;
   if(document.getElementById("st-ov")){const im=app.querySelector(".stedit img");if(im&&!im.complete)im.onload=clampOv;else clampOv();}
   const pill=app.querySelector(".navpill");if(pill&&pill.style.getPropertyValue("--i")!==pill.dataset.to){pill.getBoundingClientRect();requestAnimationFrame(()=>pill.style.setProperty("--i",pill.dataset.to));}
@@ -1567,7 +1573,7 @@ function exportCsv(kind){
       I2.log.filter(l=>l.venueId===v.id).length,I2.visits.filter(x=>x.venueId===v.id).length,ci.length?Math.round(ci.reduce((a,x)=>a+SPEND_MID[x.spend],0)/ci.length):""]);});}
   downloadFile(`${name}-${today}.csv`,toCsv(rows),"text/csv");track("csv_export");toast("Downloaded "+name+".csv");
 }
-let rT=null,animUntil=0;function soon(){if(rT)return;if(Date.now()<animUntil){rT=setTimeout(()=>{rT=null;soon();},animUntil-Date.now()+20);return;}rT=requestAnimationFrame(()=>{rT=null;const a=document.activeElement;if(a&&a.matches&&a.matches("input,textarea,select")&&a.closest(".sheet"))return;keepScroll=true;render();});}
+let rT=null,animUntil=0;function soon(){if(rT)return;if(Date.now()<animUntil){rT=setTimeout(()=>{rT=null;soon();},animUntil-Date.now()+20);return;}rT=requestAnimationFrame(()=>{rT=null;if(Date.now()<animUntil){soon();return;}const a=document.activeElement;if(a&&a.matches&&a.matches("input,textarea,select")&&a.closest(".sheet"))return;keepScroll=true;render();});}
 function renderMain(){const m=document.getElementById("main");if(!m)return render();const pool=grabImgs();m.innerHTML=locked()&&U.tab!=="friends"?soonHtml(U.tab):{tonight:tonightMain,events:eventsMain,friends:friendsMain,orbits:orbitsMain}[U.tab]();reuseImgs(pool);}
 function toast(t){
   app.querySelector(".toast")?.remove();clearTimeout(toastT);
@@ -1580,7 +1586,7 @@ function fail(e){console.warn(e);toast("Something went wrong. Check your connect
 /* ---------- actions ---------- */
 async function act(a){
   const [k,...r]=a.split(":");const val=r.join(":");
-  if(!["delvenue","leaveorbit","signout","follow","unfriend","delstory","cancelevent","setprelaunch"].includes(k))U.confirm=null;
+  if(!["delvenue","leaveorbit","signout","follow","unfriend","delstory","cancelevent","setprelaunch","kick"].includes(k))U.confirm=null;
   try{
   switch(k){
     case "tab": U.tabTouched=true;U.tab=val;U.venue=null;U.orbit=null;U.chat=null;U.event=null;U.sheet=null;U.q="";track("tab_"+val);render();break;
@@ -1600,6 +1606,13 @@ async function act(a){
     case "storyprev":{const v=U.viewer;if(v&&v.i>0){v.i--;render();}break;}
     case "closeviewer": U.viewer=null;render();break;
     case "reportstory": U.sheet={type:"report",id:val};render();break;
+    case "kick":{
+      if(!admin||val===uid)break;
+      if(U.confirm!=="kick:"+val){U.confirm="kick:"+val;keepScroll=true;render();break;}U.confirm=null;
+      const ku=D.users[val],kn=ku?ku.username:"user";
+      const kr=await sb.rpc("admin_remove_user",{target:val});
+      if(kr.error){toast(/admin/i.test(kr.error.message||"")?"You can't remove an admin.":"Couldn't remove them. Try again.");render();break;}
+      track("admin_kick");delete D.users[val];U.sheet=U.sheet&&U.sheet.type==="person"?{type:"stats"}:U.sheet;await reload();toast(`Removed @${kn}`);break;}
     case "delstory":{
       if(U.confirm!=="delst:"+val){U.confirm="delst:"+val;keepScroll=true;render();break;}U.confirm=null;
       const st=D.stories.find(x=>x.id===val);
@@ -1611,6 +1624,7 @@ async function act(a){
       const pub=val==="1";if(!me()||me().isPublic===pub)break;
       ok(await sb.from("profiles").update({is_public:pub}).eq("id",uid));track(pub?"profile_public":"profile_private");keepScroll=true;await reload();
       toast(pub?"Your profile is public":"Your profile is private");break;}
+    case "setbadge":{if(!me())break;const hide=val==="0";me().hideBadge=hide;keepScroll=true;render();ok(await sb.from("profiles").update({hide_badge:hide}).eq("id",uid));track(hide?"badge_hide":"badge_show");await reload();toast(hide?"Hidden from your profile":"Showing on your profile");break;}
     case "setyear":{if(!me())break;ok(await sb.from("profiles").update({class_year:val}).eq("id",uid));keepScroll=true;await reload();toast("Saved");break;}
     case "enablepush":
       if(!pushSupported()){toast("This browser can't get notifications.");break;}
@@ -1742,7 +1756,7 @@ async function submit(id){
       let r=await sb.from("profiles").insert(row);
       if(r.error&&refId&&r.error.code!=="23505"){delete row.referred_by;refId=null;r=await sb.from("profiles").insert(row);}
       if(r.error){
-        U.sheet.busy=false;U.sheet.err=r.error.code==="23505"?"That username is taken. Try another.":"Couldn't save. Check your connection.";render();
+        U.sheet.busy=false;U.sheet.err=r.error.code==="23505"?"That username is taken. Try another.":r.error.code==="23503"?"This account was removed from NiteLife.":"Couldn't save. Check your connection.";render();
         document.getElementById("su-name").value=name;document.getElementById("su-user").value=username;{const yr=document.querySelector(`input[name="su-year"][value="${year}"]`);if(yr)yr.checked=true;}return;
       }
       D.users[uid]={id:uid,name,username,year,isPublic:false,plan:null};
@@ -1750,7 +1764,7 @@ async function submit(id){
       if(lr.error)console.warn(lr.error);
       if(refId){try{localStorage.removeItem("nl_ref");}catch(e){}sb.from("follows").insert({follower:uid,followee:refId}).then(()=>{},()=>{});track("signup_referred");}
       track("signup");syncPush();U.sheet=null;const then=U.pending;U.pending=null;await reload();
-      if(onWaitlist()){wlSeen(true);U.sheet={type:"wl"};animUntil=0;render();}else toast(`Welcome, ${name.split(" ")[0]}`);
+      if(onWaitlist()){wlSeen(true);if(!U.sheet||U.sheet.type!=="wl"){U.sheet={type:"wl"};render();}}else toast(`Welcome, ${name.split(" ")[0]}`);
       if(pendingAvatar){const pa=pendingAvatar;pendingAvatar=null;uploadAvatar(null,pa.blob).finally(()=>URL.revokeObjectURL(pa.url));}
       if(then)then();
     }else if(id==="f-story"){
@@ -1955,7 +1969,7 @@ async function reload(){
     if(!er.error)D.rsvps=er.data.map(x=>({e:x.event_id,u:x.user_id,status:x.status,at:ts(x.updated_at)}));
     if(!lg.error)D.myLog=lg.data.map(x=>({venueId:x.venue_id,venueName:x.venue_name,at:ts(x.created_at)}));
     if(!vi.error)D.myVisits=vi.data.map(x=>({night:x.night}));
-    const users={};p.data.forEach(u=>users[u.id]={id:u.id,name:u.name,username:u.username,avatar:u.avatar_url||null,year:u.class_year||null,isPublic:!!u.is_public,joined:ts(u.created_at),ref:u.referred_by||null,plan:null});
+    const users={};p.data.forEach(u=>users[u.id]={id:u.id,name:u.name,username:u.username,avatar:u.avatar_url||null,year:u.class_year||null,isPublic:!!u.is_public,joined:ts(u.created_at),ref:u.referred_by||null,hideBadge:!!u.hide_badge,isAdmin:false,plan:null});
     pl.data.forEach(x=>{if(users[x.user_id])users[x.user_id].plan={venueId:x.venue_id,time:x.time_label,at:ts(x.set_at),notified:x.notified,with:x.with_user||null};});
     D.users=users;
     {let list;if(!wl.error&&Array.isArray(wl.data))list=wl.data.map(x=>({u:x.user_id,pos:Number(x.pos),at:ts(x.joined_at)}));
