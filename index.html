@@ -1365,7 +1365,7 @@ function sheet(){
   }else if(s.type==="fof"){
     const u=D.users[s.id];if(!u)return "";
     h=`<button class="link" style="margin-bottom:8px;display:inline-flex;align-items:center;gap:4px" data-a="person:${u.id}">${I("back")}${esc(u.name)}</button>
-    <h2>${esc(firstName(u))}'s friends</h2><p class="sub">Tap anyone to see their profile.</p>
+    <h2 style="margin-bottom:12px">${esc(firstName(u))}'s friends</h2>
     <label class="search" style="margin-bottom:10px">${I("search")}<input id="fof-q" type="search" placeholder="Search name or @username" value="${esc(s.q||"")}" autocomplete="off"></label>
     <div class="fof-list">${fofRows(u.id)}</div>`;
   }else if(s.type==="exit"){
@@ -1551,7 +1551,7 @@ function fofButton(u){if(!(isFriend(u.id)||admin)||u.id===uid)return "";const f=
 function fofRows(id){const f=FOF[id];if(!f||!f.ids)return `<p class="note">Loading…</p>`;const q=(U.sheet&&U.sheet.q||"").trim().toLowerCase().replace(/^@/,"");
   const mut=new Set(mutualIds(id));const all=f.ids.filter(x=>D.users[x]&&x!==id&&x!==uid).map(x=>D.users[x]).filter(u=>!q||(u.name+" "+u.username).toLowerCase().includes(q));
   const a=all.filter(u=>mut.has(u.id)).sort((x,y)=>x.name.localeCompare(y.name)),b=all.filter(u=>!mut.has(u.id)).sort((x,y)=>x.name.localeCompare(y.name));
-  return (a.length?`<h3 style="margin-top:4px">Mutual friends (${a.length})</h3><div class="plans">${a.map(u=>personRow(u)).join("")}</div>`:"")+(b.length?`<h3>${a.length?"Other friends":"Friends"} (${b.length})</h3><div class="plans">${b.map(u=>personRow(u)).join("")}</div>`:"")||`<p class="note">${q?"No one matches.":"No friends yet."}</p>`;}
+  const list=[...a,...b];return list.length?`<div class="plans">${list.map(u=>personRow(u)).join("")}</div>`:`<p class="note">${q?"No one matches.":"No friends yet."}</p>`;}
 function exitRecipients(ex){const set=new Set(ex.to);ex.orbs.forEach(oid=>{const o=orbitById(oid);if(o)o.members.forEach(m=>set.add(m));});set.delete(uid);return [...set].filter(id=>D.users[id]);}
 function exitFriendRows(ex){const fr=friendIds().map(id=>D.users[id]).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));const q=(ex.q||"").trim().toLowerCase().replace(/^@/,"");const list=fr.filter(u=>!q||(u.name+" "+u.username).toLowerCase().includes(q));
   return list.map(u=>`<button type="button" class="exrow${ex.to.includes(u.id)?" on":""}" data-a="exitto:${u.id}">${av(u,32)}<span class="m">${esc(u.name)}<span class="s">@${esc(u.username)}</span></span><i class="ck">${I("check")}</i></button>`).join("")||`<p class="note">${q?"No friends match.":"Add friends first."}</p>`;}
