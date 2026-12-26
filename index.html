@@ -234,6 +234,11 @@ button:active:not(:disabled),.vrow:active,.opt:active{transform:scale(.96)}
 .wl-burst{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin-bottom:12px;background:radial-gradient(circle,rgba(246,180,67,.28),rgba(155,92,255,.12) 70%);box-shadow:0 0 30px rgba(155,92,255,.35);animation:nGrow .7s cubic-bezier(.2,.9,.25,1.25) both}
 .wl-burst svg.i{width:30px;height:30px;color:#f6b443}
 .wl-num{font-size:54px;font-weight:800;letter-spacing:-.03em;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;animation:fadeUp .5s .15s both;font-variant-numeric:tabular-nums}
+.fmb{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 7px 1px 5px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.02em;color:#1a1200;background:linear-gradient(135deg,#ffd76a,#f6b443);vertical-align:2px}.fmb svg.i{width:11px;height:11px}
+.fmb.big{margin:4px 0 2px;font-size:11.5px;padding:2px 9px 2px 6px}.fmb.big svg.i{width:12px;height:12px}
+.fmbar{display:flex;align-items:center;gap:10px;margin-top:4px;padding:10px 12px;border-radius:12px;background:rgba(246,180,67,.08);border:1px solid rgba(246,180,67,.25);font-size:13px}
+.fmdots{display:flex;gap:5px}.fmdots i{width:12px;height:12px;border-radius:50%;background:var(--surface2);border:1px solid var(--line)}.fmdots i.on{background:linear-gradient(135deg,#ffd76a,#f6b443);border-color:transparent;box-shadow:0 0 8px rgba(246,180,67,.5)}
+.fmdone{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(246,180,67,.12);border:1px solid rgba(246,180,67,.35);font-size:13px}.fmdone svg.i{width:16px;height:16px;color:#f6b443;flex:none;margin-top:1px}
 .wl-head{font-size:34px;letter-spacing:-.02em;line-height:1.1;padding-bottom:2px}
 .wl-list .prow{gap:10px;align-items:center;cursor:pointer}.wl-list .prow .s{font-size:12px;color:var(--muted)}
 .wl-of{font-size:13.5px;color:var(--muted);margin-top:6px}
@@ -904,14 +909,19 @@ const SOON={
   chat:["chat","Messages","Message your friends right in NiteLife."],
   story:["star","Stories","Post a photo from where you are so friends can see the vibe. Stories disappear after 24 hours."],
 };
-const WL_SHOW=25;
+const WL_SHOW=50,FM_GOAL=3;
+const refsOf=id=>Object.values(D.users).filter(u=>u.ref===id).length;
+const isFM=u=>!!u&&refsOf(u.id)>=FM_GOAL;
+const fmBadge=(u,big)=>isFM(u)?`<span class="fmb${big?" big":""}" title="Founding Member">${I("star")}${big?"Founding Member":"Founding"}</span>`:"";
+function fmProgress(){const n=Math.min(refsOf(uid),FM_GOAL);return isFM(me())?`<div class="fmdone">${I("star")}<div><b>You're a Founding Member.</b> Your badge shows on your profile for good.</div></div>`
+  :`<div class="fmbar"><div class="fmdots">${[0,1,2].map(i=>`<i class="${i<n?"on":""}"></i>`).join("")}</div><span><b>${n} of ${FM_GOAL}</b> friends joined with your link</span></div>`;}
 function wlSeen(set){try{if(set){localStorage.setItem("nl_wl_seen","1");return true;}return localStorage.getItem("nl_wl_seen")==="1";}catch(e){return !!set;}}
 function maybeShowWl(){if(onWaitlist()&&me().year&&!U.sheet&&!U.chat&&!U.venue&&!U.event&&!U.orbit&&!wlSeen()){wlSeen(true);U.sheet={type:"wl"};return true;}return false;}
 const onWaitlist=()=>!!(locked()&&me());
 const wlTotal=()=>D.wl?D.wl.total:0;
 const dayKey=t=>new Date(t).toLocaleDateString("en-CA",{timeZone:TZ});
 function wlCard(){const n=wlTotal();
-  return `<div class="wlcard"><div class="wl-ic">${I("star")}</div><div class="m"><div class="t">You're on the waitlist</div><div class="s">${n>=WL_SHOW?n.toLocaleString()+" people on the list · ":""}NiteLife opens at Vanderbilt in January</div></div><button class="jb sec" data-a="invite">${I("share")}Share</button></div>`;}
+  return `<div class="wlcard"><div class="wl-ic">${I("star")}</div><div class="m"><div class="t">You're on the waitlist${isFM(me())?" · Founding Member":""}</div><div class="s">${isFM(me())?`${refsOf(uid)} friends joined with your link`:`${Math.min(refsOf(uid),FM_GOAL)} of ${FM_GOAL} friends joined · get ${FM_GOAL} for a Founding Member badge`}</div></div><button class="jb sec" data-a="invite">${I("share")}Share</button></div>`;}
 function soonHtml(kind){const [ic,t,d]=SOON[kind]||SOON.tonight;
   return `<div class="soon"><div class="soon-ic">${I(ic)}</div><div class="soon-tag">Coming in January</div><h2>${t}</h2><p>${d}</p>
     <p class="soon-sub">${onWaitlist()?"You're on the waitlist. ":""}NiteLife opens at Vanderbilt the first weekend back. For now, set up your profile and add your friends so everything's ready.</p>
@@ -1002,7 +1012,7 @@ function readEventForm(){
 function personRow(u,extra=""){
   const p=planOf(u),v=p&&venueById(p.venueId),rel=relation(u.id);
   return `<div class="plan" role="button" tabindex="0" data-a="person:${u.id}">${av(u,40)}
-    <div><div class="who">${esc(u.name)}</div><div class="what">${p?`Going to <b style="color:var(--text)">${esc(v.name)}</b>${p.time!=="Now"?` · ${esc(p.time)}`:" now"}`:`@${esc(u.username)}${(rel==="friends"||u.id===uid)&&!locked()?" · no plan yet":""}`}</div>${extra}</div>
+    <div><div class="who">${esc(u.name)}${fmBadge(u)}</div><div class="what">${p?`Going to <b style="color:var(--text)">${esc(v.name)}</b>${p.time!=="Now"?` · ${esc(p.time)}`:" now"}`:`@${esc(u.username)}${(rel==="friends"||u.id===uid)&&!locked()?" · no plan yet":""}`}</div>${extra}</div>
     <div class="side">${friendBtn(u.id)}</div></div>`;
 }
 function avNudgeHtml(ci){
@@ -1233,7 +1243,7 @@ function sheet(){
     <button class="cta" style="width:100%;margin-top:6px" data-a="confirmgo" ${s.busy?"disabled":""}>${I("nav")}${s.busy?"Saving…":"I'm going"}</button>`;
   }else if(s.type==="person"){
     const u=D.users[s.id];if(!u)return "";const p=planOf(u),rel=relation(u.id);
-    h=`<div class="row" style="gap:14px;margin-bottom:12px">${av(u,58,true)}<div><h2>${esc(u.name)}</h2><div class="note" style="font-size:13px">@${esc(u.username)}${u.year?` · ${esc(u.year)}`:""}${u.isPublic?` · <span style="color:var(--text)">Public</span>`:""}</div></div></div>
+    h=`<div class="row" style="gap:14px;margin-bottom:12px">${av(u,58,true)}<div><h2>${esc(u.name)}</h2>${fmBadge(u,true)}<div class="note" style="font-size:13px">@${esc(u.username)}${u.year?` · ${esc(u.year)}`:""}${u.isPublic?` · <span style="color:var(--text)">Public</span>`:""}</div></div></div>
     <div class="card" style="margin-bottom:12px">${p?`<div class="note">Tonight</div><div style="font-weight:600;font-size:16px;margin-top:2px">${esc(venueById(p.venueId).name)}${p.time!=="Now"?` · ${esc(p.time)}`:" · there now"}${p.with&&D.users[p.with]?` · with ${esc(firstName(D.users[p.with]))}`:""}</div><div class="note">set ${ago(p.at)}</div>
       ${u.id!==uid?joinBtns(u.id,false):""}<button class="btn sec" style="margin-top:10px" data-a="venue:${p.venueId}">See who's going</button>`:(locked()&&(rel==="friends"||u.id===uid)?"":rel==="friends"||u.id===uid?`<div class="note">No plan yet tonight.</div>`:`<div class="note">${rel==="incoming"?"Accept their request to see their plans and message them.":rel==="requested"?"Request sent. Once they accept, you'll see their plans and can message."  :"Add them as a friend to see their plans and message them."}</div>`)}</div>
     ${u.id===uid?"":`<div class="row" style="gap:8px">${rel==="friends"?`<button class="btn pri" style="flex:1" data-a="chat:${u.id}">${I("chat")}Message</button>`:""}<div style="flex:1">${friendBtn(u.id,true)}</div></div>${rel==="friends"?`<button class="link" style="display:block;margin:14px auto 0;color:#ff9fbf" data-a="unfriend:${u.id}">${U.confirm==="unf:"+u.id?"Tap again to remove "+esc(u.name.split(" ")[0])+" as a friend":"Remove friend"}</button>`:""}`}`;
@@ -1242,7 +1252,8 @@ function sheet(){
     ${D.notifs.filter(n=>!locked()||n.kind==="follow").sort((a,b)=>b.at-a.at).slice(0,50).map(n=>`<div class="notif" role="button" tabindex="0" data-a="${n.kind==="follow"?"person:"+n.from:n.eventId?"event:"+n.eventId:"venue:"+n.venueId}">${av(D.users[n.from]||n.fromName,36)}<div class="m">${n.eventId?evNotifText(n,true):n.kind==="follow"?(isFriend(n.from)?`You and <b>${esc(n.fromName)}</b> are friends`:`<b>${esc(n.fromName)}</b> sent you a friend request`):(n.via==="tagalong"?`<b>${esc(n.fromName)}</b> is tagging along with you to <b>${esc(n.venueName)}</b>${n.time&&n.time!=="Now"?` around ${esc(n.time)}`:""}`:`<b>${esc(n.fromName)}</b> is going to <b>${esc(n.venueName)}</b>${n.time&&n.time!=="Now"?` around ${esc(n.time)}`:" now"}${n.via?` <span class="s">· ${esc(n.via)}</span>`:""}`)}<div class="s">${ago(n.at)}</div>${n.kind==="plan"&&n.via!=="tagalong"&&Date.now()-n.at<16*HOUR?joinBtns(n.from,true):""}</div></div>`).join("")||`<div class="empty">Nothing yet.</div>`}`;
   }else if(s.type==="profile"){
     const u=me();
-    h=`<div class="row" style="gap:14px;margin-bottom:14px"><label class="avedit" for="avatar-file" aria-label="Change profile photo">${av(u,60,true)}<span class="cam">${I("plus")}</span></label><div><h2>${esc(u.name)}</h2><div class="note" style="font-size:13px">@${esc(u.username)}${u.year?" · "+esc(u.year):""} · ${friendIds().length} friend${friendIds().length===1?"":"s"}</div><label class="link" for="avatar-file" style="display:inline-block;margin-top:6px;font-size:13.5px;cursor:pointer">${u.avatar?"Change profile photo":"Add a profile photo"}</label></div></div>
+    h=`<div class="row" style="gap:14px;margin-bottom:14px"><label class="avedit" for="avatar-file" aria-label="Change profile photo">${av(u,60,true)}<span class="cam">${I("plus")}</span></label><div><h2>${esc(u.name)}</h2>${fmBadge(u,true)}<div class="note" style="font-size:13px">@${esc(u.username)}${u.year?" · "+esc(u.year):""} · ${friendIds().length} friend${friendIds().length===1?"":"s"}</div><label class="link" for="avatar-file" style="display:inline-block;margin-top:6px;font-size:13.5px;cursor:pointer">${u.avatar?"Change profile photo":"Add a profile photo"}</label></div></div>
+    ${onWaitlist()||isFM(u)?`<div style="margin-bottom:10px">${fmProgress()}</div>`:""}
     <button class="btn pri" style="width:100%" data-a="invite">${I("share")}Invite friends</button>
     <form id="f-name" style="margin-top:14px"><label class="field">Your name<input id="p-name" required maxlength="30" value="${esc(u.name)}"></label><button class="btn sec" type="submit">Save name</button></form>
     <div class="card" style="margin-top:14px">
@@ -1341,7 +1352,7 @@ function sheet(){
     h=`<div class="wl-hero"><div class="wl-burst">${I("star")}</div><div class="soon-tag">Waitlist</div>
       <div class="wl-num wl-head">You're on the list</div><div class="wl-of">${n>=WL_SHOW?`${n.toLocaleString()} people and counting`:"You got in early"}</div></div>
     <p class="sub" style="text-align:center"><b style="color:#fff">@${esc(me().username)}</b> is yours. NiteLife opens at Vanderbilt the first weekend back in January, and everyone on the list gets in that weekend.</p>
-    <div class="card wl-steps"><div><b>1</b><span><b>Add your friends now.</b> The more friends you add, the better your first night.</span></div><div><b>2</b><span><b>Get your group on the list.</b> Send them the link so they can claim their usernames.</span></div></div>
+    <div class="card wl-steps"><div><b>1</b><span><b>Add your friends now.</b> The more friends you add, the better your first night.</span></div><div><b>2</b><span><b>Get your group on the list.</b> NiteLife is only as good as who's on it. If ${FM_GOAL} friends join with your link before launch, you become a <b>Founding Member</b>, with a badge on your profile for good.</span></div>${fmProgress()}</div>
     <div class="wl-coming"><div class="wl-ch">What opens in January</div>${[["home","Tonight","See where your friends are going and say “I'm in.”"],["cal","Events","Post pregames and darties, invite people, get RSVPs."],["orbit","Orbits","Make plans with your crew and link up with other groups."]].map(([ic,t,d])=>`<div class="wl-row">${I(ic)}<div><b>${t}</b><span>${d}</span></div></div>`).join("")}</div>
     <button class="cta" style="width:100%;margin-top:14px" data-a="wlfriends">${I("friends")}Find friends</button>
     <button class="ghostbtn" style="width:100%;justify-content:center;margin-top:10px" data-a="invite">${I("share")}Share the link</button>`;
@@ -1478,6 +1489,9 @@ async function loadInsights(){
   keepScroll=true;soon();
 }
 function bars(pairs,fmt=n=>n){const mx=Math.max(1,...pairs.map(p=>p[1]));return `<div class="bars">${pairs.map(([k,n])=>`<div class="bar"><span>${esc(k)}</span><i><em style="width:${Math.round(n/mx*100)}%"></em></i><b>${fmt(n)}</b></div>`).join("")}</div>`;}
+function recruiters(){const c={};Object.values(D.users).forEach(u=>{if(u.ref)c[u.ref]=(c[u.ref]||0)+1;});
+  const rows=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,25);const fm=Object.values(c).filter(n=>n>=FM_GOAL).length;
+  return rows.length?`<p class="note" style="margin:6px 0">${fm} Founding Member${fm===1?"":"s"} so far (${FM_GOAL}+ friends joined with their link).</p>`+rows.map(([id,n])=>{const u=D.users[id]||{};return `<div class="prow" role="button" tabindex="0" data-a="person:${id}"><div class="m">${esc(u.name||"Someone")} <span class="note">@${esc(u.username||"")}</span>${n>=FM_GOAL?fmBadge(u):""}</div><b class="tab-num">${n}</b></div>`;}).join(""):`<p class="note">No one has brought a friend in with their link yet.</p>`;}
 function wlRows(){const L=(D.wl&&D.wl.list)||[],q=(U.wlq||"").trim().toLowerCase().replace(/^@/,"");
   const rows=L.slice().sort((a,b)=>b.at-a.at).filter(x=>{if(!q)return true;const u=D.users[x.u]||{};return ((u.name||"")+" "+(u.username||"")).toLowerCase().includes(q);});
   return rows.slice(0,300).map(x=>{const u=D.users[x.u]||{};return `<div class="prow" role="button" tabindex="0" data-a="person:${x.u}">${av(u,32)}<div class="m">${esc(u.name||"Someone")}<div class="s">@${esc(u.username||"")}${u.year?" · "+esc(u.year):""}${u.avatar?"":" · no photo"}</div></div><span class="note tab-num" style="font-size:12px;text-align:right">#${x.pos}<br>${ago(x.at)}</span></div>`;}).join("")
@@ -1496,6 +1510,7 @@ function waitlistStats(){
       <div class="tile"><div class="k">${L.length?Math.round(withPhoto/L.length*100)+"%":"–"}</div><div class="l">Added a photo</div><div class="d">${withPhoto} people</div></div></div>
     <h3>Joins per day (last 14 days)</h3><div class="card">${bars(days.map(([k,l])=>[l,per[k]||0]))}</div>
     <h3>Waitlist by class year</h3><div class="card">${bars(yrs)}</div>
+    <h3>Top recruiters</h3><div class="card" style="padding:6px 14px">${recruiters()}</div>
     <h3>Everyone on the list (${L.length.toLocaleString()})</h3>
     <label class="search" style="margin-bottom:8px">${I("search")}<input id="wl-q" type="search" placeholder="Search name or @username" value="${esc(U.wlq||"")}" autocomplete="off"></label>
     <div class="card wl-list" style="padding:6px 14px">${wlRows()}</div>
@@ -1538,8 +1553,8 @@ function insightsHtml(){
 function exportCsv(kind){
   if(!admin)return;const I2=D.ins||{log:[],visits:[]},U2=D.users,un=id=>(U2[id]||{}).username||"",yr=id=>(U2[id]||{}).year||"";
   const vb=id=>venueById(id)||{},today=new Date().toISOString().slice(0,10);let rows,name;
-  if(kind==="waitlist"){name="nitelife-waitlist";rows=[["position","name","username","class_year","joined","public_profile","has_photo","user_id"]];
-    ((D.wl&&D.wl.list)||[]).forEach(x=>{const u=U2[x.u]||{};rows.push([x.pos,u.name||"",u.username||"",u.year||"",cTime(x.at),u.isPublic?"yes":"no",u.avatar?"yes":"no",x.u]);});}
+  if(kind==="waitlist"){name="nitelife-waitlist";rows=[["position","name","username","class_year","joined","public_profile","has_photo","invited_by","friends_brought","founding_member","user_id"]];
+    ((D.wl&&D.wl.list)||[]).forEach(x=>{const u=U2[x.u]||{};rows.push([x.pos,u.name||"",u.username||"",u.year||"",cTime(x.at),u.isPublic?"yes":"no",u.avatar?"yes":"no",u.ref?un(u.ref):"",refsOf(x.u),isFM(u)?"yes":"no",x.u]);});}
   else if(kind==="log"){name="nitelife-going-log";rows=[["when","night_of","night_weekday","hour","user_id","username","class_year","venue","venue_type","price_level","cover","said_time"]];
     I2.log.forEach(l=>{const v=vb(l.venueId),n=nightOf(l.at);rows.push([cTime(l.at),n,cParts(l.at-6*HOUR).dow,cParts(l.at).hour,l.u,un(l.u),yr(l.u),l.venue,v.kind||"",v.price_level||"",v.cover||"",l.time]);});}
   else if(kind==="visits"){name="nitelife-spend-answers";rows=[["night","weekday","user_id","username","class_year","went_out","venue","spend_range","spend_estimate","paid_for","answered_at"]];
@@ -1722,7 +1737,10 @@ async function submit(id){
       if(!/^[a-z0-9_.]{3,20}$/.test(username)){U.sheet.err="Usernames are 3 to 20 letters, numbers, dots or underscores.";render();return;}
       if(pass.length<6){U.sheet.err="Password needs 6 or more characters.";render();return;}
       U.sheet.busy=true;U.sheet.err=null;render();
-      const r=await sb.from("profiles").insert({id:uid,name,username,class_year:year});
+      let refId=null;if(D.prelaunch){try{const rn=localStorage.getItem("nl_ref");const t=rn&&Object.values(D.users).find(x=>x.username===rn);if(t&&t.id!==uid)refId=t.id;}catch(e){}}
+      const row={id:uid,name,username,class_year:year};if(refId)row.referred_by=refId;
+      let r=await sb.from("profiles").insert(row);
+      if(r.error&&refId&&r.error.code!=="23505"){delete row.referred_by;refId=null;r=await sb.from("profiles").insert(row);}
       if(r.error){
         U.sheet.busy=false;U.sheet.err=r.error.code==="23505"?"That username is taken. Try another.":"Couldn't save. Check your connection.";render();
         document.getElementById("su-name").value=name;document.getElementById("su-user").value=username;{const yr=document.querySelector(`input[name="su-year"][value="${year}"]`);if(yr)yr.checked=true;}return;
@@ -1730,6 +1748,7 @@ async function submit(id){
       D.users[uid]={id:uid,name,username,year,isPublic:false,plan:null};
       const lr=await sb.auth.updateUser({email:loginEmail(username),password:pass});hasLogin=!lr.error;
       if(lr.error)console.warn(lr.error);
+      if(refId){try{localStorage.removeItem("nl_ref");}catch(e){}sb.from("follows").insert({follower:uid,followee:refId}).then(()=>{},()=>{});track("signup_referred");}
       track("signup");syncPush();U.sheet=null;const then=U.pending;U.pending=null;await reload();
       if(onWaitlist()){wlSeen(true);U.sheet={type:"wl"};animUntil=0;render();}else toast(`Welcome, ${name.split(" ")[0]}`);
       if(pendingAvatar){const pa=pendingAvatar;pendingAvatar=null;uploadAvatar(null,pa.blob).finally(()=>URL.revokeObjectURL(pa.url));}
@@ -1936,7 +1955,7 @@ async function reload(){
     if(!er.error)D.rsvps=er.data.map(x=>({e:x.event_id,u:x.user_id,status:x.status,at:ts(x.updated_at)}));
     if(!lg.error)D.myLog=lg.data.map(x=>({venueId:x.venue_id,venueName:x.venue_name,at:ts(x.created_at)}));
     if(!vi.error)D.myVisits=vi.data.map(x=>({night:x.night}));
-    const users={};p.data.forEach(u=>users[u.id]={id:u.id,name:u.name,username:u.username,avatar:u.avatar_url||null,year:u.class_year||null,isPublic:!!u.is_public,joined:ts(u.created_at),plan:null});
+    const users={};p.data.forEach(u=>users[u.id]={id:u.id,name:u.name,username:u.username,avatar:u.avatar_url||null,year:u.class_year||null,isPublic:!!u.is_public,joined:ts(u.created_at),ref:u.referred_by||null,plan:null});
     pl.data.forEach(x=>{if(users[x.user_id])users[x.user_id].plan={venueId:x.venue_id,time:x.time_label,at:ts(x.set_at),notified:x.notified,with:x.with_user||null};});
     D.users=users;
     {let list;if(!wl.error&&Array.isArray(wl.data))list=wl.data.map(x=>({u:x.user_id,pos:Number(x.pos),at:ts(x.joined_at)}));
@@ -2020,6 +2039,7 @@ function handleLink(){
   if(evl){if(evById(evl)){U.event=evl;U.tab="events";}else if(me())setTimeout(()=>toast("That event is private or no longer exists."),600);}
   if(ch&&D.users[ch])U.chat=ch;
   if(ve&&venueById(ve))U.venue=ve;
+  if(u&&!me()){try{if(!localStorage.getItem("nl_ref"))localStorage.setItem("nl_ref",u.toLowerCase().replace(/^@/,""));}catch(e){}}
   if(u){const t=Object.values(D.users).find(x=>x.username===u.toLowerCase());if(t){U.sheet={type:"person",id:t.id};}}
   if(j){U.tab="orbits";const o=findOrbit(j);
     if(o&&o.members.includes(uid))U.orbit=o.id;
