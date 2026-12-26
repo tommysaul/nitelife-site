@@ -1365,7 +1365,7 @@ function sheet(){
   }else if(s.type==="fof"){
     const u=D.users[s.id];if(!u)return "";
     h=`<button class="link" style="margin-bottom:8px;display:inline-flex;align-items:center;gap:4px" data-a="person:${u.id}">${I("back")}${esc(u.name)}</button>
-    <h2>${esc(firstName(u))}'s friends</h2><p class="sub">Mutual friends first. Tap anyone to see their profile.</p>
+    <h2>${esc(firstName(u))}'s friends</h2><p class="sub">Tap anyone to see their profile.</p>
     <label class="search" style="margin-bottom:10px">${I("search")}<input id="fof-q" type="search" placeholder="Search name or @username" value="${esc(s.q||"")}" autocomplete="off"></label>
     <div class="fof-list">${fofRows(u.id)}</div>`;
   }else if(s.type==="exit"){
